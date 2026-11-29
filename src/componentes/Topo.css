@@ -29,6 +29,17 @@
   .topo { padding: 12px 16px; grid-template-columns: 1fr auto; }
   .topo .logo { grid-column: 1; justify-self: start; }
   .conta { grid-column: 2; }
-  .avatar, .tema { width: 32px; height: 32px; }
+  .avatar { width: 36px; height: 36px; }
+  .tema { width: 44px; height: 44px; } /* alvo de toque mínimo */
   .jogador .nome { max-width: 70px; }
+}
+
+/* Telas de toque (qualquer largura, inclusive celular na horizontal): alvo de pelo menos 44 px */
+@media (pointer: coarse) {
+  .tema { width: 44px; height: 44px; }
+}
+
+@media (max-height: 500px) {
+  .topo { padding-top: 6px; padding-bottom: 6px; }
+  .topo .logo { font-size: 20px; }
 }

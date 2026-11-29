@@ -1,7 +1,7 @@
 /* Tela de ranking. */
 
 .segmento { display: flex; gap: 4px; padding: 4px; background: var(--painel); border: 1px solid var(--celula-borda); border-radius: var(--raio); }
-.segmento button { font-size: 15px; color: var(--suave); background: transparent; border: 0; border-radius: 7px; padding: 8px 26px; cursor: pointer; }
+.segmento button { font-size: 15px; color: var(--suave); background: transparent; border: 0; border-radius: 7px; padding: 8px 26px; min-height: 44px; cursor: pointer; }
 .segmento button.sel {
   background: rgba(var(--glow), 0.16); color: var(--neon);
   box-shadow: inset 0 0 0 1px rgba(var(--glow), 0.6), 0 0 12px rgba(var(--glow), 0.35);

@@ -43,16 +43,20 @@
 .casa.faltou .nm { color: var(--erro); }
 .casa.faltou .n { color: var(--erro); }
 
-/* Neon ao passar o mouse */
-.casa:hover {
-  z-index: 2; transform: scale(1.12); border-color: var(--neon);
-  box-shadow: 0 0 0 1px var(--neon), 0 0 12px rgba(var(--glow), 0.9), 0 0 30px rgba(var(--glow), 0.45), inset 0 0 10px rgba(var(--glow), 0.25);
+/* Neon ao passar o mouse (só com mouse: no toque o hover ficaria preso na casa tocada por último) */
+@media (hover: hover) {
+  .casa:hover {
+    z-index: 2; transform: scale(1.12); border-color: var(--neon);
+    box-shadow: 0 0 0 1px var(--neon), 0 0 12px rgba(var(--glow), 0.9), 0 0 30px rgba(var(--glow), 0.45), inset 0 0 10px rgba(var(--glow), 0.25);
+  }
+  .casa:hover .n { color: var(--neon); }
 }
-.casa:hover .n { color: var(--neon); }
 
 /* Marcadores "57–71" e "89–103" */
 .casa.faixa { background: transparent; border-style: dashed; color: var(--numero); font-size: 10px; }
-.casa.faixa:hover { transform: none; box-shadow: none; border-color: var(--celula-borda); }
+@media (hover: hover) {
+  .casa.faixa:hover { transform: none; box-shadow: none; border-color: var(--celula-borda); }
+}
 
 @media (max-width: 720px) {
   /* No celular só a tabela rola para o lado */

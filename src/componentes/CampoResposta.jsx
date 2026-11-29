@@ -47,6 +47,7 @@ export default function CampoResposta({ aoEnviar, tremer, desativado = false }) 
         autoCorrect="off"
         autoCapitalize="off"
         spellCheck={false}
+        enterKeyHint="send"
         disabled={desativado}
       />
       <Botao type="submit" variante="primario" icone={IconeEnter} disabled={desativado}>Enter</Botao>

@@ -2,7 +2,7 @@
 
 .entrada { display: flex; gap: 10px; width: min(620px, 100%); }
 .campo {
-  flex: 1; height: 56px; border-radius: var(--raio);
+  flex: 1; min-width: 0; /* sem isso o campo não encolhe e empurra o botão para fora da tela */ height: 56px; border-radius: var(--raio);
   background: var(--painel); border: 1.5px solid var(--marca);
   color: var(--texto); font-size: 18px; padding: 0 18px;
   box-shadow: 0 0 12px rgba(var(--glow), 0.35), inset 0 0 10px rgba(var(--glow), 0.08);
@@ -20,5 +20,7 @@
 }
 
 @media (max-width: 720px) {
+  .entrada { gap: 8px; }
+  .entrada .botao { flex: none; width: 56px; padding: 0; }
   .entrada .botao span { display: none; }
 }

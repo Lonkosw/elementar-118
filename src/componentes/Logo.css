@@ -4,7 +4,7 @@
   font-size: 30px; font-weight: 600; letter-spacing: -0.01em;
   display: inline-flex; align-items: center; gap: 0.25em; line-height: 1; white-space: nowrap;
 }
-.logo.grande { font-size: clamp(32px, 9.5vw, 88px); }
+.logo.grande { font-size: clamp(32px, min(9.5vw, 14vh), 88px); } /* acompanha a menor medida da tela */
 .logo .sim {
   font-size: 0.72em; color: #fff; background: var(--marca-grad);
   border: 0.04em solid rgba(255, 255, 255, 0.85); border-radius: 0.06em;
@@ -14,5 +14,5 @@
 
 @media (max-width: 720px) {
   .logo { font-size: 21px; }
-  .logo.grande { font-size: clamp(32px, 9.5vw, 88px); }
+  .logo.grande { font-size: clamp(32px, min(9.5vw, 14vh), 88px); }
 }

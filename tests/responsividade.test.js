@@ -2,7 +2,7 @@
 //
 // HU15 · Jogar no celular (requisito não funcional).
 // O jsdom não calcula layout, então aqui conferimos as regras de CSS que garantem
-// o comportamento. A conferência visual (360 px) foi feita no navegador.
+// o comportamento. A conferência visual foi feita no Chrome (360, 390, 412 px e na horizontal), medindo overflow e alvos de toque.
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -31,3 +31,48 @@ describe('HU15 · responsividade', () => {
     expect(ler('src/estilos/global.css')).toMatch(/body\s*{[^}]*overflow:\s*hidden/); // a página em si não rola de lado
   });
 });
+
+describe('Celular otimizado (medido no Chrome em 360, 390, 412 px e na horizontal)', () => {
+  it('o campo de resposta encolhe e o botão Enter nunca sai da tela', () => {
+    const css = ler('src/componentes/CampoResposta.css');
+    expect(css).toMatch(/\.campo\s*{[^}]*min-width:\s*0/);
+    expect(css).toMatch(/@media \(max-width: 720px\)[\s\S]*\.entrada \.botao\s*{[^}]*flex:\s*none/);
+  });
+
+  it('botões e abas têm pelo menos 44 px de altura para o toque', () => {
+    expect(ler('src/componentes/Modal.css')).toMatch(/\.modal-x\s*{[^}]*width:\s*44px;\s*height:\s*44px/);
+    expect(ler('src/componentes/Topo.css')).toMatch(/@media \(pointer: coarse\)[\s\S]*\.tema\s*{[^}]*44px/);
+    expect(ler('src/telas/Jogo.css')).toMatch(/\.controles \.botao\s*{[^}]*height:\s*48px/);
+    expect(ler('src/telas/Ranking.css')).toMatch(/\.segmento button\s*{[^}]*min-height:\s*44px/);
+  });
+
+  it('o hover fica só para quem tem mouse (no toque ele gruda depois do toque)', () => {
+    expect(ler('src/componentes/Botao.css')).toMatch(/@media \(hover: hover\)[\s\S]*\.botao:hover/);
+    expect(ler('src/componentes/TabelaPeriodica.css')).toMatch(/@media \(hover: hover\)[\s\S]*\.casa:hover/);
+  });
+
+  it('a tela acompanha a barra do navegador e a área segura do notch', () => {
+    const global = ler('src/estilos/global.css');
+    expect(global).toMatch(/\.app\s*{[^}]*height:\s*100dvh/);
+    expect(global).toContain('safe-area-inset-left');
+    expect(global).toContain('safe-area-inset-right');
+    expect(global).toMatch(/touch-action:\s*manipulation/);
+    expect(ler('src/componentes/Modal.css')).toContain('92dvh');
+    expect(ler('index.html')).toContain('interactive-widget=resizes-content');
+  });
+
+  it('na horizontal o menu rola e mostra os botões em duas colunas (nada fica escondido)', () => {
+    const menu = ler('src/telas/Menu.css');
+    expect(menu).toMatch(/\.menu\s*{[^}]*overflow-y:\s*auto/);
+    expect(menu).toMatch(/@media \(max-height: 500px\)[\s\S]*grid-template-columns:\s*1fr 1fr/);
+  });
+
+  it('campos de texto têm 16 px ou mais (o iPhone dá zoom na página com fonte menor)', () => {
+    for (const arquivo of ['src/telas/Conta.css', 'src/telas/NovaPartida.css']) {
+      const fonte = ler(arquivo).match(/input\s*{[^}]*font-size:\s*(\d+)px/);
+      expect(Number(fonte[1])).toBeGreaterThanOrEqual(16);
+    }
+    expect(Number(ler('src/componentes/CampoResposta.css').match(/\.campo\s*{[^}]*font-size:\s*(\d+)px/)[1])).toBeGreaterThanOrEqual(16);
+  });
+});
+
