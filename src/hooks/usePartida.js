@@ -4,7 +4,8 @@
  * Ele faz três coisas:
  *  1. guarda o estado da partida e expõe as ações (responder, pausar, desistir...);
  *  2. roda o cronômetro enquanto a partida está em andamento;
- *  3. salva no localStorage as conquistas (UC12) e o resultado final (UC13).
+ *  3. salva no localStorage as conquistas (UC12) e o resultado final (UC13),
+ *     e, se o jogador estiver logado, envia o resultado ao servidor.
  *
  * Quem usa: telas/Jogo.jsx
  */
@@ -17,6 +18,7 @@ import { ehNovoRecorde } from '../logica/ranking.js';
 import {
   carregarConquistas, salvarConquistas, carregarResultados, salvarResultado,
 } from '../armazenamento/armazenamento.js';
+import { sincronizarPartida } from '../servidor/sincronizacao.js';
 import { useCronometro } from './useCronometro.js';
 
 // ===== 1. REDUCER: traduz cada ação da tela numa função da lógica =====
@@ -58,6 +60,8 @@ export function usePartida({ jogador, dificuldade }) {
     const resultado = montarResultado(partida);
     setNovoRecorde(ehNovoRecorde(carregarResultados(), resultado)); // antes de salvar!
     salvarResultado(resultado);
+    // Logado: envia também para o servidor. Falha de rede não pode atrapalhar o jogo.
+    sincronizarPartida(resultado).catch(() => {});
   }, [partida]);
 
   return {

@@ -1,7 +1,7 @@
 /**
  * APP · Escolhe qual tela mostrar e guarda o que as telas compartilham.
  *
- * Telas: menu → jogo → (resultado dentro do jogo) → ranking / conquistas.
+ * Telas: menu → jogo → (resultado dentro do jogo) → ranking / conquistas / perfil.
  * Não usamos biblioteca de rotas: um simples estado "tela" resolve.
  *
  * "chavePartida" muda a cada nova partida; como a tela do jogo usa essa chave,
@@ -9,6 +9,8 @@
  */
 import { useEffect, useState } from 'react';
 import { useTema } from './hooks/useTema.js';
+import { useConta } from './hooks/useConta.js';
+import { sair } from './servidor/api.js';
 import { salvarJogador } from './armazenamento/armazenamento.js';
 import Fundo from './componentes/Fundo.jsx';
 import Topo from './componentes/Topo.jsx';
@@ -17,12 +19,16 @@ import NovaPartida from './telas/NovaPartida.jsx';
 import Jogo from './telas/Jogo.jsx';
 import Ranking from './telas/Ranking.jsx';
 import Conquistas from './telas/Conquistas.jsx';
+import Conta from './telas/Conta.jsx';
+import Perfil from './telas/Perfil.jsx';
 
 export default function App() {
-  const [tela, setTela] = useState('menu'); // 'menu' | 'jogo' | 'ranking' | 'conquistas'
+  const [tela, setTela] = useState('menu'); // 'menu' | 'jogo' | 'ranking' | 'conquistas' | 'perfil'
   const [config, setConfig] = useState(null); // { jogador, dificuldade } da última partida
   const [chavePartida, setChavePartida] = useState(0);
   const [escolhendoPartida, setEscolhendoPartida] = useState(false);
+  const [entrandoNaConta, setEntrandoNaConta] = useState(false);
+  const { usuario, servidor } = useConta();
   const [tema, alternarTema] = useTema();
 
   // O CSS usa data-tela para mudar o fundo (foto no menu, névoa no jogo)
@@ -40,6 +46,11 @@ export default function App() {
     setChavePartida((n) => n + 1);
     setEscolhendoPartida(false);
     setTela('jogo');
+  }
+
+  async function sairDaConta() {
+    await sair();
+    setTela('menu');
   }
 
   // UC14 · mesmas configurações, partida nova, sem recarregar a página
@@ -61,6 +72,10 @@ export default function App() {
             aoIniciar={() => setEscolhendoPartida(true)}
             aoRanking={irParaRanking}
             aoConquistas={() => setTela('conquistas')}
+            servidor={servidor}
+            usuario={usuario}
+            aoConta={() => setEntrandoNaConta(true)}
+            aoPerfil={() => setTela('perfil')}
           />
         )}
         {tela === 'jogo' && (
@@ -76,7 +91,22 @@ export default function App() {
           <Ranking aoJogar={() => setEscolhendoPartida(true)} aoMenu={irParaMenu} />
         )}
         {tela === 'conquistas' && <Conquistas aoMenu={irParaMenu} />}
+        {tela === 'perfil' && usuario && (
+          <Perfil
+            usuario={usuario}
+            aoSair={sairDaConta}
+            aoJogar={() => setEscolhendoPartida(true)}
+            aoMenu={irParaMenu}
+          />
+        )}
       </div>
+
+      {entrandoNaConta && (
+        <Conta
+          aoConcluir={() => setEntrandoNaConta(false)}
+          aoFechar={() => setEntrandoNaConta(false)}
+        />
+      )}
 
       {escolhendoPartida && (
         <NovaPartida aoComecar={comecarPartida} aoFechar={() => setEscolhendoPartida(false)} />

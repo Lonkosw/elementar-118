@@ -8,6 +8,8 @@ export default defineConfig({
     environment: 'jsdom',          // simula o navegador (localStorage, DOM)
     globals: true,                 // describe/it/expect/afterEach sem import
     setupFiles: ['./tests/setup.js'],
+    // Sem chaves do Supabase nos testes: o jogo roda como convidado e nada acessa a rede.
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
     include: ['tests/**/*.test.{js,jsx}'],
   },
 });

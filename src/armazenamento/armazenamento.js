@@ -15,6 +15,7 @@ const CHAVES = {
   jogador: `${PREFIXO}jogador`,         // último nome usado
   ultimaPartida: `${PREFIXO}ultima`,    // id do último resultado (destaque no ranking)
   tema: `${PREFIXO}tema`,               // 'escuro' | 'claro'
+  pendentes: `${PREFIXO}pendentes`,     // partidas que ainda não chegaram ao servidor
 };
 
 // ===== 1. LEITURA E ESCRITA BÁSICAS =====
@@ -75,3 +76,14 @@ export const salvarJogador = (nome) => escrever(CHAVES.jogador, nome);
 
 export const carregarTema = () => ler(CHAVES.tema, 'escuro');
 export const salvarTema = (tema) => escrever(CHAVES.tema, tema);
+
+// ===== 5. PARTIDAS AGUARDANDO ENVIO AO SERVIDOR =====
+// Quando o jogador está logado mas a internet falha, a partida espera aqui para ser reenviada.
+// Cada item: { usuario, resultado } (assim uma partida nunca vai para a conta errada).
+
+export function carregarPendentes() {
+  const lista = ler(CHAVES.pendentes, []);
+  return Array.isArray(lista) ? lista : [];
+}
+
+export const salvarPendentes = (lista) => escrever(CHAVES.pendentes, lista);

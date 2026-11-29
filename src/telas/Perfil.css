@@ -1,0 +1,16 @@
+/* Tela de perfil do jogador. */
+
+.perfil { gap: 14px; }
+.perfil h2 { font-size: 18px; font-weight: 500; align-self: flex-start; }
+.perfil-usuario { color: var(--suave); }
+.perfil-numeros { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.perfil-erro { display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--erro); text-align: center; }
+.perfil-tabela { width: min(560px, 100%); }
+.perfil .acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+@media (max-width: 720px) {
+  .perfil-numeros { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .perfil h2 { align-self: center; }
+  .perfil .botao { width: 100%; }
+  .perfil .acoes { width: 100%; }
+}

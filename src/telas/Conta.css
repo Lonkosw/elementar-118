@@ -1,0 +1,13 @@
+/* Janela "Entrar / Criar conta". */
+
+.conta-form { display: flex; flex-direction: column; gap: 8px; }
+.conta-form label { font-size: 13px; color: var(--suave); margin-top: 6px; }
+.conta-form input {
+  height: 50px; border-radius: var(--raio); background: var(--celula); border: 1.5px solid var(--celula-borda);
+  color: var(--texto); font-size: 16px; /* 16px evita o zoom automático do iPhone */ padding: 0 16px;
+}
+.conta-form input:focus { outline: none; border-color: var(--marca); box-shadow: 0 0 12px rgba(var(--glow), 0.4); }
+.conta-modos { align-self: stretch; }
+.conta-modos button { flex: 1; min-height: 44px; }
+.conta-dica { font-size: 13px; color: var(--suave); line-height: 1.4; }
+.conta-erro { font-size: 14px; color: var(--erro); line-height: 1.4; }
