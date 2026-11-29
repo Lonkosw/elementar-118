@@ -25,6 +25,12 @@ export default function ComoJogar({ aoFechar }) {
           sobe de nível.
         </p>
         <p>
+          <b>Erros custam tempo no Normal e no Difícil.</b> Digitar algo que não é elemento ou
+          repetir um que já está na tabela desconta segundos do relógio, e o desconto cresce a cada
+          erro: no Normal 3 s, 6 s, 9 s...; no Difícil 5 s, 10 s, 15 s... (no máximo 30 s por erro).
+          No Fácil errar não desconta nada.
+        </p>
+        <p>
           A partida termina quando você <b>completa os 118</b> (vitória), quando o
           <b> tempo acaba</b> ou quando você <b>desiste</b> (derrota). Os melhores resultados vão para o Ranking.
         </p>

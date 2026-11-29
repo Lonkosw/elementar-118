@@ -18,7 +18,11 @@ Projeto de Análise e Projeto de Sistemas (TI23L), UTFPR Campo Mourão, 2º seme
 - **Não existe:** o campo treme e aparece "Esse elemento não existe".
 - **Placar:** não há vidas nem pontos. O placar é o número de acertos (x/118). A cada 10 acertos
   aparece "Subiu de nível!".
-- **Dificuldade:** muda só o tempo. Fácil 15:00, Normal 12:00, Difícil 10:00.
+- **Dificuldade:** muda o tempo (Fácil 15:00, Normal 12:00, Difícil 10:00). No Normal e no Difícil,
+  cada erro (elemento que não existe ou já digitado) desconta tempo e o desconto cresce a cada erro:
+  Normal 3 s, 6 s, 9 s...; Difícil 5 s, 10 s, 15 s... (máximo 30 s por erro). No Fácil o erro não desconta.
+- **Relatório em PDF:** ao fim da partida dá para baixar o relatório (resumo, erros com desconto,
+  elementos acertados e faltantes).
 - **Vitória:** completar os 118. **Derrota:** o tempo zera ou o jogador desiste; os que faltaram
   aparecem destacados.
 - **Ranking:** top 10 por dificuldade, salvo no `localStorage`. Ordem por acertos; no empate,
@@ -93,13 +97,14 @@ Cada arquivo começa com um comentário dizendo o que faz e quem o usa.
 
 ## Testes automáticos
 
-`npm test` roda mais de 150 testes e também confere o código contra os documentos:
+`npm test` roda mais de 200 testes e também confere o código contra os documentos:
 
 | Arquivo | O que verifica |
 |---|---|
 | `dados`, `validarResposta`, `placar`, `partida`, `ranking`, `conquistas` | Regras do jogo (HU02 a HU13) |
 | `telas.test.jsx` | O jogador usando o jogo de verdade, uma história por vez (HU01 a HU14) |
 | `responsividade.test.js` | Regras de CSS do celular (HU15) |
+| `relatorioPartida`, `relatorioGeral`, `servidor`, `conta` | Relatórios em PDF, fila de envio ao servidor e as telas de conta e perfil |
 | `documentacao.test.js` | Toda HU e todo UC têm teste; cada `<<include>>`/`<<extend>>` do diagrama tem teste; tempos e mensagens das histórias existem no código; elementos, posições, textos e cores são iguais aos do protótipo |
 
 O nome de cada teste começa com o ID da história (`HU05: ...`) e cada grupo com o caso de uso
@@ -107,7 +112,22 @@ O nome de cada teste começa com o ID da história (`HU05: ...`) e cada grupo co
 
 ## Extras implementados
 
-Níveis de dificuldade (UC03), conquistas (UC11 e UC12) e tema claro/escuro.
+Níveis de dificuldade (UC03), conquistas (UC11 e UC12), tema claro/escuro, desconto de tempo por
+erro, relatórios em PDF e conta de jogador.
+
+### Conta, perfil e relatório geral (opcional)
+
+Sem conta o jogo funciona normalmente, como convidado, com tudo salvo no navegador. Com conta
+(usuário e senha, guardada no Supabase) as partidas também vão para o servidor, e a tela **Perfil**
+mostra o histórico e baixa o **relatório geral em PDF**, com a porcentagem de acerto de cada elemento.
+
+Para ligar:
+
+1. No Supabase, rode `supabase/schema.sql` no SQL Editor e desligue *Confirm email*
+   (Authentication → Sign In / Providers → Email).
+2. Copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`
+   (só a chave **publicável**; nunca a `secret`/`service_role`).
+3. Na Vercel, cadastre as mesmas duas variáveis em Settings → Environment Variables e faça um novo deploy.
 
 ## Pastas de apoio
 

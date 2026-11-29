@@ -7,6 +7,16 @@ import {
 } from './ajudantes.jsx';
 import { ELEMENTOS } from '../src/dados/elementos.js';
 
+// O jsPDF cria o "save" em cada instância (baixaria um arquivo): troca por um espião.
+const { salvarPdf } = vi.hoisted(() => ({ salvarPdf: vi.fn() }));
+vi.mock('jspdf', async (importOriginal) => {
+  const original = await importOriginal();
+  class JsPdfDeTeste extends original.jsPDF {
+    save = salvarPdf;
+  }
+  return { ...original, jsPDF: JsPdfDeTeste };
+});
+
 const esc = () => fireEvent.keyDown(document, { key: 'Escape' });
 // O nome também aparece no cabeçalho; aqui interessa só a célula do ranking.
 const celula = (nome) => screen.getByRole('cell', { name: nome });
@@ -158,7 +168,7 @@ describe('UC04 <<include>> UC05 · Validar resposta (HU05)', () => {
     abrirJogo();
     iniciarPartida();
     responder('Vibranium');
-    expect(screen.getByText('Esse elemento não existe')).toBeInTheDocument();
+    expect(screen.getByText(/Esse elemento não existe/)).toBeInTheDocument();
     expect(screen.getByLabelText('Nome do elemento')).toHaveClass('treme');
     expect(acertosNaTela()).toBe('0/118');
   });
@@ -447,5 +457,71 @@ describe('Tema claro/escuro (extra)', () => {
     fireEvent.click(screen.getByRole('button', { name: /tema claro/i }));
     expect(document.documentElement.dataset.tema).toBe('claro');
     expect(JSON.parse(localStorage.getItem('elementar118:tema'))).toBe('claro');
+  });
+});
+
+describe('Desconto de tempo por erro (Normal e Difícil)', () => {
+  const tempoNaTela = () => screen.getByLabelText('Tempo restante').textContent;
+
+  it('Normal: o erro desconta 3 s, depois 6 s, e o aviso e o placar mostram o desconto', () => {
+    abrirJogo();
+    iniciarPartida({ dificuldade: 'Normal' });
+    responder('Fuligem');
+    expect(screen.getByText(/Esse elemento não existe · −3 s/)).toBeInTheDocument();
+    expect(tempoNaTela()).toBe('11:57');
+    responder('Nitrato');
+    expect(tempoNaTela()).toBe('11:51');
+    expect(screen.getByText(/Erros já custaram −9 s/)).toBeInTheDocument();
+  });
+
+  it('Difícil: repetir um elemento também desconta (5 s, depois 10 s)', () => {
+    abrirJogo();
+    iniciarPartida({ dificuldade: 'Difícil' });
+    responder('Ouro');
+    responder('Ouro');
+    expect(screen.getByText(/Ouro já está na tabela · −5 s/)).toBeInTheDocument();
+    expect(tempoNaTela()).toBe('09:55');
+    responder('Fuligem');
+    expect(tempoNaTela()).toBe('09:45');
+  });
+
+  it('Fácil: errar não desconta tempo nem mostra aviso de desconto', () => {
+    abrirJogo();
+    iniciarPartida({ dificuldade: 'Fácil' });
+    responder('Fuligem');
+    expect(tempoNaTela()).toBe('15:00');
+    expect(screen.queryByText(/−\d+ s/)).not.toBeInTheDocument();
+  });
+
+  it('a tela Nova partida explica o desconto da dificuldade escolhida', () => {
+    abrirJogo();
+    fireEvent.click(botao('Iniciar jogo'));
+    expect(screen.getByText(/3 s, 6 s, 9 s/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /Difícil/ }));
+    expect(screen.getByText(/5 s, 10 s, 15 s/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('radio', { name: /Fácil/ }));
+    expect(screen.getByText('Errar não desconta tempo.')).toBeInTheDocument();
+  });
+
+  it('o resultado mostra quanto tempo os erros descontaram', () => {
+    abrirJogo();
+    iniciarPartida({ dificuldade: 'Normal' });
+    responder('Fuligem');
+    responder('Nitrato');
+    fireEvent.click(botao('Desistir'));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Desistir' }).at(-1));
+    expect(screen.getByText('Descontado por erros')).toBeInTheDocument();
+    expect(screen.getByText('−00:09')).toBeInTheDocument();
+  });
+
+  it('o resultado tem o botão "Baixar relatório (PDF)" e ele gera o arquivo', () => {
+    salvarPdf.mockClear();
+    abrirJogo();
+    iniciarPartida();
+    fireEvent.click(botao('Desistir'));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Desistir' }).at(-1));
+    fireEvent.click(botao('Baixar relatório (PDF)'));
+    expect(salvarPdf).toHaveBeenCalledTimes(1);
+    expect(salvarPdf.mock.calls[0][0]).toMatch(/\.pdf$/);
   });
 });

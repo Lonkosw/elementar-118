@@ -5,6 +5,7 @@ import {
   elementosFaltantes, montarResultado, tempoUsado,
 } from '../src/logica/partida.js';
 import { ELEMENTOS } from '../src/dados/elementos.js';
+import { descontoDoErro } from '../src/dados/dificuldades.js';
 
 const nova = (extra = {}) => criarPartida({ id: 1, jogador: 'Ana', ...extra });
 
@@ -169,7 +170,83 @@ describe('UC09 <<include>> UC13 · resultado pronto para salvar (HU13)', () => {
     expect(r).toEqual({
       id: '1', jogador: 'Ana', acertos: 1, tempoUsado: 3,
       dificuldade: 'dificil', venceu: false, data: '2026-11-18T10:00:00.000Z',
+      elementos: [79], erros: [], tempoDescontado: 0,
     });
     expect(tempoUsado(p)).toBe(3);
+  });
+
+  it('o resultado guarda quais elementos foram acertados (na ordem) e cada erro, para os relatórios', () => {
+    let p = nova({ dificuldade: 'normal' });
+    p = responder(p, 'Prata');
+    p = responder(p, 'Fuligem');
+    p = responder(p, 'Ouro');
+    const r = montarResultado(p, '2026-11-18T10:00:00.000Z');
+    expect(r.elementos).toEqual([47, 79]);
+    expect(r.erros).toEqual([{ texto: 'Fuligem', tipo: 'inexistente', desconto: 3, segundos: 0 }]);
+    expect(r.tempoDescontado).toBe(3);
+    expect(r.acertos).toBe(r.elementos.length);
+  });
+});
+
+describe('Desconto de tempo por erro', () => {
+  it('a penalidade cresce a cada erro: Normal 3, 6, 9 e Difícil 5, 10, 15', () => {
+    expect([1, 2, 3].map((n) => descontoDoErro('normal', n))).toEqual([3, 6, 9]);
+    expect([1, 2, 3].map((n) => descontoDoErro('dificil', n))).toEqual([5, 10, 15]);
+  });
+
+  it('a penalidade nunca passa de 30 s por erro', () => {
+    expect(descontoDoErro('normal', 50)).toBe(30);
+    expect(descontoDoErro('dificil', 50)).toBe(30);
+  });
+
+  it('no Fácil o erro não desconta nada', () => {
+    expect(descontoDoErro('facil', 1)).toBe(0);
+    let p = nova({ dificuldade: 'facil' });
+    p = responder(p, 'Fuligem');
+    p = responder(p, 'Fuligem');
+    expect(p.tempoRestante).toBe(900);
+    expect(p.tempoDescontado).toBe(0);
+    expect(p.errosDetalhe.map((e) => e.desconto)).toEqual([0, 0]); // registra, mas sem desconto
+  });
+
+  it('Normal: inexistente e repetido descontam, acerto não', () => {
+    let p = nova({ dificuldade: 'normal' });
+    p = responder(p, 'Ouro');                 // acerto: sem desconto
+    expect(p.tempoRestante).toBe(720);
+    p = responder(p, 'Fuligem');              // erro 1: -3
+    expect(p.resposta.desconto).toBe(3);
+    p = responder(p, 'Ouro');                 // repetido, erro 2: -6
+    expect(p.resposta.desconto).toBe(6);
+    expect(p.tempoRestante).toBe(720 - 9);
+    expect(p.tempoDescontado).toBe(9);
+    expect(p.penalidades).toBe(2);
+    expect(p.erros).toBe(1);                  // "erros" continua contando só inexistentes
+  });
+
+  it('guarda cada erro com texto, tipo, desconto e instante', () => {
+    let p = nova({ dificuldade: 'dificil' });
+    p = passarSegundo(p);
+    p = responder(p, ' Nitrato ');
+    expect(p.errosDetalhe).toEqual([{ texto: 'Nitrato', tipo: 'inexistente', desconto: 5, segundos: 1 }]);
+  });
+
+  it('o tempo usado inclui o desconto', () => {
+    let p = nova({ dificuldade: 'dificil' });
+    p = responder(p, 'Fuligem');
+    expect(tempoUsado(p)).toBe(5);
+  });
+
+  it('o desconto pode zerar o relógio e termina a partida como derrota por tempo', () => {
+    let p = { ...nova({ dificuldade: 'dificil' }), tempoRestante: 4 };
+    p = responder(p, 'Fuligem');
+    expect(p.tempoRestante).toBe(0);
+    expect(p.status).toBe('derrota');
+    expect(p.motivoFim).toBe('tempo');
+  });
+
+  it('a penalidade recomeça do zero em cada partida', () => {
+    let p = responder(nova({ dificuldade: 'normal' }), 'Fuligem');
+    p = responder(p, 'Fuligem');
+    expect(responder(nova({ dificuldade: 'normal' }), 'Fuligem').resposta.desconto).toBe(3);
   });
 });

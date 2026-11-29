@@ -9,6 +9,7 @@
 .stat.tempo.critico b { color: var(--erro); text-shadow: 0 0 10px var(--erro); animation: pulsar 1s ease-in-out infinite; }
 @keyframes pulsar { 50% { opacity: 0.55; } }
 
+.descontado { color: var(--erro); font-size: 13px; opacity: 0.9; }
 .aviso-tempo { color: var(--erro); font-size: 14px; font-weight: 500; }
 
 @media (max-width: 720px) {

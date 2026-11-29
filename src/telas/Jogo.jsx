@@ -70,6 +70,7 @@ export default function Jogo({ config, aoJogarNovamente, aoRanking, aoMenu }) {
               tempoRestante={partida.tempoRestante}
               acertos={partida.encontrados.length}
               dificuldade={partida.dificuldade}
+              tempoDescontado={partida.tempoDescontado}
             />
             <CampoResposta aoEnviar={jogo.responder} tremer={tremer} desativado={!andamento} />
             <Avisos resposta={resposta} />

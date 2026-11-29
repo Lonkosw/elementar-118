@@ -7,8 +7,9 @@ caso de uso do diagrama ([casos-de-uso.md](casos-de-uso.md)) e vira um cartão n
 Prioridade: **Obrigatório** = pedido na especificação; **Extra** = vale nota adicional na avaliação.
 Versão em texto: [historias-de-usuario.txt](historias-de-usuario.txt).
 
-Regras: sem vidas e sem pontos; o placar é o número de acertos (x/118). A dificuldade muda só o tempo
-(Fácil 15:00, Normal 12:00, Difícil 10:00). Ranking por acertos; no empate, menor tempo.
+Regras: sem vidas e sem pontos; o placar é o número de acertos (x/118). A dificuldade muda o tempo
+(Fácil 15:00, Normal 12:00, Difícil 10:00) e, no Normal e no Difícil, cada erro desconta tempo
+(Normal 3 s, 6 s, 9 s...; Difícil 5 s, 10 s, 15 s...; máximo 30 s por erro). Ranking por acertos; no empate, menor tempo.
 
 ### HU01 · Consultar instruções (UC01) · Obrigatório
 Como jogador, quero ler como o jogo funciona para saber o que fazer antes de começar.

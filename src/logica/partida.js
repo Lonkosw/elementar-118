@@ -16,12 +16,15 @@
  *   encontrados      números atômicos já acertados (em ordem)
  *   registroAcertos  [{ numero, segundos }]  quando cada acerto aconteceu
  *   erros            quantas respostas "não existe"
+ *   penalidades      quantos erros (inexistente ou repetido) já descontaram tempo
+ *   tempoDescontado  total de segundos descontados por erros
+ *   errosDetalhe     [{ texto, tipo, desconto, segundos }]  todo erro (desconto 0 no Fácil), para o relatório
  *   resposta         resultado da última resposta (para as mensagens da tela)
  *   conquistasJaDesbloqueadas  conquistas que o jogador já tinha antes da partida
  *   conquistasNovas  conquistas desbloqueadas nesta partida
  */
 import { TOTAL_ELEMENTOS } from '../dados/elementos.js';
-import { DIFICULDADE_PADRAO, buscarDificuldade } from '../dados/dificuldades.js';
+import { DIFICULDADE_PADRAO, buscarDificuldade, descontoDoErro } from '../dados/dificuldades.js';
 import { validarResposta, normalizar } from './validarResposta.js';
 import { subiuDeNivel, nivelDosAcertos } from './placar.js';
 import { verificarConquistas } from './conquistas.js';
@@ -46,6 +49,9 @@ export function criarPartida({
     encontrados: [],
     registroAcertos: [],
     erros: 0,
+    penalidades: 0,
+    tempoDescontado: 0,
+    errosDetalhe: [],
     resposta: null,
     conquistasJaDesbloqueadas,
     conquistasNovas: [],
@@ -67,6 +73,7 @@ export function responder(partida, texto) {
   const validacao = validarResposta(texto, partida.encontrados);
   const numeroDaResposta = (partida.resposta?.numeroDaResposta ?? 0) + 1;
   let proxima = { ...partida };
+  let desconto = 0; // segundos descontados por esta resposta (só em erro, Normal e Difícil)
 
   if (validacao.tipo === 'acertou') {
     // UC06 · Atualizar placar: soma o acerto e guarda quando aconteceu
@@ -75,8 +82,20 @@ export function responder(partida, texto) {
       ...partida.registroAcertos,
       { numero: validacao.elemento.numero, segundos: tempoUsado(partida) },
     ];
-  } else if (validacao.tipo === 'inexistente') {
-    proxima.erros = partida.erros + 1;
+  } else {
+    if (validacao.tipo === 'inexistente') proxima.erros = partida.erros + 1;
+    // Erro (inexistente ou repetido): no Normal e no Difícil desconta tempo, cada vez mais.
+    desconto = descontoDoErro(partida.dificuldade, partida.penalidades + 1);
+    if (desconto > 0) {
+      proxima.penalidades = partida.penalidades + 1;
+      proxima.tempoDescontado = partida.tempoDescontado + desconto;
+      proxima.tempoRestante = Math.max(0, partida.tempoRestante - desconto);
+    }
+    // Todo erro entra no detalhe (no Fácil com desconto 0): o relatório mostra todos.
+    proxima.errosDetalhe = [
+      ...partida.errosDetalhe,
+      { texto: String(texto).trim(), tipo: validacao.tipo, desconto, segundos: tempoUsado(partida) },
+    ];
   }
 
   proxima.resposta = {
@@ -86,6 +105,7 @@ export function responder(partida, texto) {
     subiuNivel: validacao.tipo === 'acertou' && subiuDeNivel(proxima.encontrados.length),
     nivel: nivelDosAcertos(proxima.encontrados.length),
     conquistas: [],
+    desconto,
   };
 
   // UC12 (extend de UC05): confere se o acerto completou alguma conquista
@@ -95,6 +115,8 @@ export function responder(partida, texto) {
   if (proxima.encontrados.length === TOTAL_ELEMENTOS) {
     return encerrar(proxima, 'vitoria', 'completou');
   }
+  // O desconto pode zerar o relógio: a partida termina por tempo.
+  if (proxima.tempoRestante <= 0) return encerrar(proxima, 'derrota', 'tempo');
   return proxima;
 }
 
@@ -148,7 +170,15 @@ export function elementosFaltantes(partida, todos) {
   return todos.filter((e) => !partida.encontrados.includes(e.numero));
 }
 
-/** Resumo da partida pronto para ser salvo no ranking (UC13). */
+/**
+ * Resumo da partida pronto para ser salvo no ranking (UC13).
+ *
+ * Além do básico do ranking, guarda o detalhe usado nos relatórios:
+ *   elementos        números atômicos acertados, na ordem em que foram acertados
+ *   erros            cada erro { texto, tipo, desconto, segundos }
+ *   tempoDescontado  total de segundos descontados por erros
+ * (resultados salvos antes deste detalhe existir não têm esses três campos)
+ */
 export function montarResultado(partida, dataIso = new Date().toISOString()) {
   return {
     id: String(partida.id),
@@ -158,5 +188,8 @@ export function montarResultado(partida, dataIso = new Date().toISOString()) {
     dificuldade: partida.dificuldade,
     venceu: partida.status === 'vitoria',
     data: dataIso,
+    elementos: [...partida.encontrados],
+    erros: partida.errosDetalhe.map((e) => ({ ...e })),
+    tempoDescontado: partida.tempoDescontado,
   };
 }

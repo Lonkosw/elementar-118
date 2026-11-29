@@ -22,3 +22,4 @@
   box-shadow: 0 0 12px rgba(var(--glow), 0.4), inset 0 0 0 1px rgba(var(--glow), 0.5);
 }
 .opcao.sel b { color: var(--neon); }
+.dica-penalidade { font-size: 13px; opacity: 0.8; margin-top: 8px; }

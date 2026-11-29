@@ -15,6 +15,13 @@ import { formatarTempo } from '../logica/placar.js';
 import { carregarJogador } from '../armazenamento/armazenamento.js';
 import './NovaPartida.css';
 
+// Explica, na hora de escolher, o que o erro custa em cada dificuldade.
+const TEXTO_PENALIDADE = {
+  facil: 'Errar não desconta tempo.',
+  normal: 'Cada erro desconta tempo: 3 s, 6 s, 9 s...',
+  dificil: 'Cada erro desconta tempo: 5 s, 10 s, 15 s...',
+};
+
 export default function NovaPartida({ aoComecar, aoFechar }) {
   const [jogador, setJogador] = useState(carregarJogador);
   const [dificuldade, setDificuldade] = useState(DIFICULDADE_PADRAO);
@@ -55,6 +62,7 @@ export default function NovaPartida({ aoComecar, aoFechar }) {
             </button>
           ))}
         </div>
+        <p className="dica-penalidade">{TEXTO_PENALIDADE[dificuldade]}</p>
 
         <div className="modal-acoes">
           <Botao variante="fantasma" onClick={aoFechar}>Cancelar</Botao>

@@ -4,6 +4,7 @@
  *   Acertou      "+1 Acertou! Ouro (Au)"
  *   Já digitado  "Ouro já está na tabela"
  *   Não existe   "Esse elemento não existe"
+ *   (Normal e Difícil: o erro acrescenta "−6 s" ao aviso)
  *   Subiu nível  "Subiu de nível! Nível 2"        (a cada 10 acertos)
  *   Conquista    "Conquista desbloqueada: Nome"   (extra)
  *
@@ -16,15 +17,16 @@ import './Avisos.css';
 /** Transforma a resposta da partida numa lista de avisos para mostrar. */
 function montarAvisos(resposta) {
   if (!resposta) return [];
-  const { tipo, elemento, subiuNivel, nivel, conquistas } = resposta;
+  const { tipo, elemento, subiuNivel, nivel, conquistas, desconto } = resposta;
+  const custo = desconto > 0 ? ` · −${desconto} s` : '';
   const avisos = [];
 
   if (tipo === 'acertou') {
     avisos.push({ classe: 'acerto', tag: '+1', texto: `Acertou! ${elemento.nome} (${elemento.simbolo})` });
   } else if (tipo === 'repetido') {
-    avisos.push({ classe: 'repetido', tag: '!', texto: `${elemento.nome} já está na tabela` });
+    avisos.push({ classe: 'repetido', tag: '!', texto: `${elemento.nome} já está na tabela${custo}` });
   } else if (tipo === 'inexistente') {
-    avisos.push({ classe: 'erro', tag: '×', texto: 'Esse elemento não existe' });
+    avisos.push({ classe: 'erro', tag: '×', texto: `Esse elemento não existe${custo}` });
   }
   if (subiuNivel) {
     avisos.push({ classe: 'nivel', tag: '★', texto: `Subiu de nível! Nível ${nivel}` });

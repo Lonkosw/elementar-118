@@ -13,6 +13,7 @@ import { buscarConquista } from '../dados/conquistas.js';
 import { buscarDificuldade } from '../dados/dificuldades.js';
 import { formatarTempo } from '../logica/placar.js';
 import { tempoUsado } from '../logica/partida.js';
+import { baixarRelatorioPartida } from '../relatorios/relatorioPartida.js';
 import Botao from './Botao.jsx';
 import { IconePlay, IconeRanking, IconeCasa } from './Icones.jsx';
 import './ResultadoPartida.css';
@@ -42,6 +43,9 @@ export default function ResultadoPartida({ partida, novoRecorde, aoJogarNovament
       <div className="numeros">
         <div className="stat"><small>Acertos</small><b>{acertos}<span className="total">/{TOTAL_ELEMENTOS}</span></b></div>
         <div className="stat"><small>Tempo usado</small><b>{formatarTempo(tempoUsado(partida))}</b></div>
+        {partida.tempoDescontado > 0 && (
+          <div className="stat"><small>Descontado por erros</small><b>−{formatarTempo(partida.tempoDescontado)}</b></div>
+        )}
         <div className="stat"><small>Dificuldade</small><b className="dificuldade">{buscarDificuldade(partida.dificuldade).nome}</b></div>
       </div>
 
@@ -57,6 +61,7 @@ export default function ResultadoPartida({ partida, novoRecorde, aoJogarNovament
       <div className="acoes">
         <Botao variante="primario" icone={IconePlay} onClick={aoJogarNovamente}>Jogar novamente</Botao>
         <Botao icone={IconeRanking} onClick={aoRanking}>Ranking</Botao>
+        <Botao onClick={() => baixarRelatorioPartida(partida)}>Baixar relatório (PDF)</Botao>
         <Botao variante="fantasma" icone={IconeCasa} onClick={aoMenu}>Menu</Botao>
       </div>
     </section>

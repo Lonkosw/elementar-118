@@ -9,7 +9,7 @@ import { buscarDificuldade } from '../dados/dificuldades.js';
 import { formatarTempo, tempoCritico } from '../logica/placar.js';
 import './Placar.css';
 
-export default function Placar({ tempoRestante, acertos, dificuldade }) {
+export default function Placar({ tempoRestante, acertos, dificuldade, tempoDescontado = 0 }) {
   const critico = tempoCritico(tempoRestante);
 
   return (
@@ -31,6 +31,11 @@ export default function Placar({ tempoRestante, acertos, dificuldade }) {
           <b className="dificuldade">{buscarDificuldade(dificuldade).nome}</b>
         </div>
       </div>
+      {tempoDescontado > 0 && (
+        <p className="descontado" aria-label="Tempo descontado por erros">
+          Erros já custaram −{tempoDescontado} s
+        </p>
+      )}
       {critico && <p className="aviso-tempo" role="alert">Falta menos de 1 minuto!</p>}
     </div>
   );
