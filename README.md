@@ -18,6 +18,11 @@ Projeto de Análise e Projeto de Sistemas (TI23L), UTFPR Campo Mourão, 2º seme
 - **Tela:** a tabela periódica inteira e o campo de resposta cabem juntos na tela, sem rolar, do
   desktop ao celular (as casas se ajustam ao espaço). No celular na horizontal o painel fica à esquerda.
 - **Conta:** quem entra na conta joga com o nome de usuário, sem digitar o nome de novo.
+- **Tela de entrada:** fundo animado original (névoa, partículas e grade, sem imagens), uma tabela
+  periódica viva em que as casas acendem sozinhas com a cor da categoria (e reagem ao mouse), título
+  que pulsa, botão grande de Iniciar jogo, atalhos em cartões e o **seu recorde** (ou um convite para
+  quem ainda não jogou). Funciona em computador, celular em pé e na horizontal, nos temas escuro e
+  claro, e respeita a opção "reduzir movimento" do sistema.
 - **Som (extra):** efeitos e música ambiente de "laboratório sombrio", todos sintetizados pelo
   navegador (sem arquivos de áudio). O acerto muda de timbre conforme a categoria do elemento
   (metais brilhantes, gases nobres arejados...), o erro fica mais grave quanto maior o desconto de

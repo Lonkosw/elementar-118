@@ -1,4 +1,4 @@
-/* Fundo: textura preta, foto do menu e névoa verde do jogo. */
+/* Fundo: textura preta e névoa verde do jogo (o fundo animado do menu está em FundoMenu.css). */
 
 .fundo {
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -14,15 +14,6 @@
 }
 :root[data-tema='claro'] .fundo::after { opacity: 0; }
 
-/* Foto do menu */
-.foto {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0;
-  background: url('/menu-foto.jpg') center / cover no-repeat;
-  transition: opacity 0.4s;
-}
-:root[data-tela='menu'] .foto { opacity: 0.3; }
-:root[data-tema='claro'][data-tela='menu'] .foto { opacity: 0.12; }
-
 /* Névoa verde, só durante a partida */
 .nevoa {
   position: fixed; inset: -10%; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.5s;
@@ -37,6 +28,3 @@
 .nevoa .deriva { position: absolute; inset: 0; animation: deriva 40s ease-in-out infinite alternate; }
 @keyframes deriva { to { transform: translate3d(4vw, -3vh, 0) scale(1.06); } }
 
-@media (max-width: 720px) {
-  .foto { background-position: 58% center; }
-}

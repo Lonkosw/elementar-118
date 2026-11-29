@@ -66,10 +66,11 @@ describe('Celular otimizado (medido no Chrome em 360, 390, 412 px e na horizonta
     expect(ler('index.html')).toContain('interactive-widget=resizes-content');
   });
 
-  it('na horizontal o menu rola e mostra os botões em duas colunas (nada fica escondido)', () => {
+  it('na horizontal o menu fica em duas colunas (texto e tabela viva) e rola se não couber', () => {
     const menu = ler('src/telas/Menu.css');
     expect(menu).toMatch(/\.menu\s*{[^}]*overflow-y:\s*auto/);
-    expect(menu).toMatch(/@media \(max-height: 500px\)[\s\S]*grid-template-columns:\s*1fr 1fr/);
+    expect(menu).toMatch(/@media \(max-height: 500px\) and \(orientation: landscape\)[\s\S]*\.menu\s*{[^}]*flex-direction:\s*row/);
+    expect(menu).toMatch(/\.atalhos\s*{[^}]*grid-template-columns:\s*1fr 1fr/);
   });
 
   it('campos de texto têm 16 px ou mais (o iPhone dá zoom na página com fonte menor)', () => {
@@ -79,5 +80,8 @@ describe('Celular otimizado (medido no Chrome em 360, 390, 412 px e na horizonta
     }
     expect(Number(ler('src/componentes/CampoResposta.css').match(/\.campo\s*{[^}]*font-size:\s*(\d+)px/)[1])).toBeGreaterThanOrEqual(16);
   });
-});
 
+  it('em celular de 320 px o topo cabe com o botão de som (some o nome do jogador)', () => {
+    expect(ler('src/componentes/Topo.css')).toMatch(/@media \(max-width: 359px\)[\s\S]*\.jogador\s*{\s*display:\s*none/);
+  });
+});

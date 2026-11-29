@@ -43,6 +43,14 @@ export function ehNovoRecorde(resultadosAnteriores, novo) {
   return doJogador.every((r) => compararResultados(novo, r) < 0);
 }
 
+// ===== 3b. MELHOR RESULTADO DO JOGADOR (tela de entrada: "Seu recorde") =====
+
+/** O melhor resultado (mais acertos; no empate, menor tempo) do jogador, ou null se ainda não jogou. */
+export function melhorResultado(resultados, jogador) {
+  if (!jogador || !jogador.trim()) return null;
+  return [...resultados].filter((r) => mesmoJogador(r.jogador, jogador)).sort(compararResultados)[0] ?? null;
+}
+
 // ===== 4. ADICIONAR =====
 
 /** Devolve uma lista nova com o resultado incluído (a original não muda). */

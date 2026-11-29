@@ -1,14 +1,17 @@
 /**
- * COMPONENTE · Fundo da página: textura preta, foto do menu e névoa verde do jogo.
+ * COMPONENTE · Fundo da página: textura preta, fundo animado do menu e névoa verde do jogo.
  * Só decoração: o CSS mostra cada camada conforme a tela atual (data-tela no <html>).
+ *
+ * Props: tela ('menu', 'jogo'...). O fundo animado do menu só é criado quando o menu está aberto.
  */
+import FundoMenu from './FundoMenu.jsx';
 import './Fundo.css';
 
-export default function Fundo() {
+export default function Fundo({ tela }) {
   return (
     <>
       <div className="fundo" />
-      <div className="foto" />
+      {tela === 'menu' && <FundoMenu />}
       <div className="nevoa" aria-hidden="true">
         <div className="deriva">
           <i className="a" />

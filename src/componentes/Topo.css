@@ -43,3 +43,9 @@
   .topo { padding-top: 6px; padding-bottom: 6px; }
   .topo .logo { font-size: 20px; }
 }
+
+/* Celular bem estreito (320 px): com o botão de som, o topo só cabe sem o nome do jogador */
+@media (max-width: 359px) {
+  .topo { padding: 10px 12px; }
+  .jogador { display: none; }
+}

@@ -1,20 +1,198 @@
-/* Tela de menu. */
+/* Tela de entrada: título, recorde, botão grande, atalhos e a tabela viva. */
 
+.menu-tela { position: relative; overflow: hidden; }
+/* Brilho que acompanha o mouse (a posição vem de --mx e --my, definidos no Menu.jsx) */
+.menu-tela::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(560px circle at var(--mx, 72%) var(--my, 38%), rgba(var(--glow), 0.17), transparent 62%);
+}
+.menu, .faixa-nomes, .creditos { position: relative; z-index: 1; }
+
+/* ===== Coluna do texto ===== */
 .menu {
   flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center;
   justify-content: safe center; /* centraliza, mas deixa rolar quando não cabe */
-  gap: 26px; padding: 0 20px 20px; text-align: center; overflow-y: auto;
+  gap: 16px; padding: 0 20px 8px; overflow-y: auto;
 }
-.slogan { font-weight: 300; font-size: clamp(15px, 1.6vw, 21px); color: var(--suave); line-height: 1.5; }
-.slogan b { font-weight: 500; color: var(--texto); }
-.botoes { display: flex; flex-direction: column; gap: 12px; width: min(340px, 100%); }
-.creditos { text-align: center; color: var(--suave); font-weight: 300; font-size: 13px; padding: 0 16px 20px; }
+.menu-hero {
+  width: 100%; max-width: 520px; display: flex; flex-direction: column; align-items: center;
+  text-align: center; gap: 14px;
+}
 
-/* Celular na horizontal: pouca altura. Botões em duas colunas e espaços menores para tudo caber. */
-@media (max-height: 500px) {
-  .menu { gap: 12px; padding-bottom: 8px; }
-  .slogan { font-size: 14px; line-height: 1.35; }
-  .botoes { display: grid; grid-template-columns: 1fr 1fr; width: min(560px, 100%); gap: 8px; }
-  .botoes .botao { height: 48px; }
-  .creditos { padding-bottom: 8px; }
+/* Os elementos entram um depois do outro */
+.menu-hero > * { animation: menu-sobe 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.menu-hero > :nth-child(1) { --i: 0; } .menu-hero > :nth-child(2) { --i: 1; } .menu-hero > :nth-child(3) { --i: 2; }
+.menu-hero > :nth-child(4) { --i: 3; } .menu-hero > :nth-child(5) { --i: 4; } .menu-hero > :nth-child(6) { --i: 5; }
+.menu-hero > :nth-child(7) { --i: 6; }
+.mini-caixa { flex: 0 0 auto; animation: menu-aparece 1.3s 0.25s both; } /* sem encolher: a caixa não tem altura própria */
+@keyframes menu-sobe { from { opacity: 0; transform: translateY(16px); } }
+@keyframes menu-aparece { from { opacity: 0; transform: scale(0.96); } }
+
+/* Selo */
+.menu-selo {
+  display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px;
+  font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--neon);
+  border: 1px solid rgba(var(--glow), 0.45); background: rgba(var(--glow), 0.1);
+}
+.menu-ponto { width: 7px; height: 7px; border-radius: 50%; background: var(--neon); box-shadow: 0 0 8px var(--neon); animation: menu-ponto 1.8s ease-in-out infinite; }
+@keyframes menu-ponto { 50% { opacity: 0.35; transform: scale(0.7); } }
+
+/* Título: o 118 pulsa devagar */
+.menu-hero .logo.grande { font-size: min(clamp(30px, 10vw, 62px), 13vh); }
+.menu-hero .logo .sim { position: relative; }
+.menu-hero .logo .sim::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 0.6em rgba(var(--glow), 1), 0 0 1.8em rgba(var(--glow), 0.55);
+  animation: menu-brilha 3.4s ease-in-out infinite;
+}
+@keyframes menu-brilha { 50% { opacity: 1; } }
+
+.slogan { font-weight: 300; font-size: clamp(15px, 1.5vw, 21px); color: var(--suave); line-height: 1.5; }
+.slogan b { font-weight: 500; color: var(--texto); }
+
+/* ===== Recorde ===== */
+.recorde-card {
+  width: 100%; max-width: 380px; padding: 10px 14px; border-radius: var(--raio); text-align: left;
+  display: flex; flex-direction: column; gap: 6px;
+  background: rgba(var(--glow), 0.08); border: 1px solid rgba(var(--glow), 0.35);
+}
+.recorde-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.recorde-rotulo { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--suave); }
+.recorde-valor { color: var(--suave); font-size: 14px; font-variant-numeric: tabular-nums; }
+.recorde-valor b { font-size: 24px; font-weight: 600; color: var(--neon); }
+.recorde-barra { height: 6px; border-radius: 999px; background: rgba(128, 128, 128, 0.22); overflow: hidden; }
+.recorde-barra i {
+  display: block; height: 100%; border-radius: inherit; background: var(--marca-grad); transform-origin: left;
+  box-shadow: 0 0 10px rgba(var(--glow), 0.8); animation: menu-barra 1.2s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes menu-barra { from { transform: scaleX(0); } }
+.recorde-detalhe { font-size: 12px; color: var(--suave); }
+.recorde-card.vazio { align-items: center; text-align: center; }
+.recorde-ola { font-size: 15px; font-weight: 500; color: var(--texto); }
+.recorde-convite { font-size: 14px; color: var(--suave); }
+
+/* ===== Botão principal ===== */
+.menu-hero > .botao.cta {
+  width: 100%; max-width: 380px; height: 64px; font-size: 20px; position: relative; overflow: hidden;
+  box-shadow: 0 0 18px rgba(var(--glow), 0.4);
+}
+.botao.cta svg { width: 20px; height: 20px; }
+/* Brilho que passa pelo botão */
+.botao.cta::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+  transform: translateX(-130%); animation: menu-reflexo 4.6s 1.6s ease-in-out infinite;
+}
+/* Halo que pulsa em volta do botão (o botão tem overflow: hidden, então ele fica por dentro da borda) */
+.botao.cta::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.65), inset 0 0 22px rgba(255, 255, 255, 0.35);
+  opacity: 0; animation: menu-pulso 3.4s 1.2s ease-in-out infinite;
+}
+@keyframes menu-pulso { 50% { opacity: 1; } }
+@keyframes menu-reflexo { 0%, 60% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+
+/* ===== Atalhos em cartão ===== */
+.atalhos { width: 100%; max-width: 380px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.atalho {
+  display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 10px 14px; text-align: left; cursor: pointer;
+  font: inherit; color: var(--texto); border-radius: var(--raio); background: var(--celula); border: 1.5px solid var(--celula-borda);
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.atalho:active { transform: scale(0.97); }
+.atalho:focus-visible { outline: none; border-color: var(--marca); box-shadow: 0 0 0 1px rgba(var(--glow), 0.4), 0 0 14px rgba(var(--glow), 0.5); }
+.atalho-icone {
+  flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(var(--glow), 0.14); color: var(--neon); transition: transform 0.25s, background 0.2s;
+}
+.atalho-icone svg { width: 18px; height: 18px; }
+.atalho-texto { min-width: 0; }
+.atalho-texto b { display: block; font-weight: 500; font-size: 16px; }
+.atalho-texto small { display: block; color: var(--suave); font-size: 12px; line-height: 1.3; }
+@media (hover: hover) {
+  .atalho:hover { transform: translateY(-3px); border-color: var(--marca); background: rgba(var(--glow), 0.07); box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25), 0 0 16px rgba(var(--glow), 0.35); }
+  .atalho:hover .atalho-icone { transform: scale(1.12) rotate(-6deg); background: rgba(var(--glow), 0.25); }
+}
+
+/* Fatos curtos, como pílulas */
+.menu-fatos { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; }
+.menu-fatos li { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--suave); display: flex; align-items: center; gap: 14px; }
+.menu-fatos li + li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--marca); margin-left: -6px; }
+
+/* ===== Faixa de nomes correndo embaixo ===== */
+.faixa-nomes {
+  overflow: hidden; white-space: nowrap; padding: 6px 0; opacity: 0.55;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.faixa-nomes .trilho { display: inline-flex; animation: menu-correr 140s linear infinite; will-change: transform; }
+.faixa-nomes span { font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--suave); padding-right: 28px; }
+.faixa-nomes span:nth-child(5n + 1) { color: var(--neon); }
+@keyframes menu-correr { to { transform: translateX(-50%); } }
+
+.creditos { text-align: center; color: var(--suave); font-weight: 300; font-size: 13px; padding: 2px 16px 14px; }
+
+/* ===== Computador: texto à esquerda, tabela viva à direita ===== */
+@media (min-width: 960px) and (min-height: 560px) {
+  .menu { flex-direction: row; justify-content: center; align-items: center; gap: clamp(32px, 5vw, 88px); padding: 0 clamp(24px, 5vw, 80px) 8px; overflow: hidden; }
+  .menu-hero { flex: 0 0 min(520px, 42vw); max-width: none; align-items: flex-start; text-align: left; }
+  .menu-hero .logo.grande { font-size: min(clamp(40px, 4.4vw, 66px), 11vh); }
+  .slogan { font-size: clamp(16px, 1.45vw, 22px); }
+  .menu-hero > .botao.cta, .atalhos, .recorde-card { max-width: 100%; }
+  .mini-caixa { flex: 1 1 0; min-width: 0; width: auto; max-width: calc(62dvh * 1.9); }
+}
+
+/* ===== Tablet e celular em pé ===== */
+@media (max-width: 959px) {
+  .menu-fatos { display: none; }
+  .mini-caixa { max-width: calc(30dvh * 1.9); } /* tablet em pé: a tabela não cresce tanto que force a rolagem */
+}
+@media (max-width: 720px) {
+  .menu { gap: 12px; padding: 0 16px 4px; }
+  .menu-hero { gap: 10px; }
+  .menu-selo { display: none; }
+  .recorde-card { padding: 8px 12px; gap: 5px; }
+  .creditos { font-size: 11.5px; padding-bottom: 10px; line-height: 1.35; }
+  .mini-caixa { max-width: 440px; }
+  .atalho { padding: 8px 12px; gap: 9px; min-height: 56px; }
+  .atalho-icone { width: 32px; height: 32px; }
+  .atalho-texto b { font-size: 15px; }
+  .atalho-texto small { display: none; }
+  .menu-hero > .botao.cta { height: 60px; }
+  .faixa-nomes { padding: 3px 0; }
+}
+
+/* Celular pequeno e baixo: sem recorde nem faixa de nomes, para a tabela viva ainda caber */
+@media (max-width: 720px) and (max-height: 660px) {
+  .recorde-card, .faixa-nomes { display: none; }
+}
+@media (max-width: 720px) and (max-height: 600px) {
+  .menu-hero { gap: 8px; }
+  .menu-hero > .botao.cta { height: 52px; font-size: 18px; }
+  .atalho { min-height: 50px; padding: 6px 10px; }
+  .slogan { font-size: 14px; }
+}
+
+/* ===== Celular na horizontal: pouca altura, então duas colunas e menos enfeite ===== */
+@media (max-height: 500px) and (orientation: landscape) {
+  .menu { flex-direction: row; justify-content: center; align-items: center; gap: 20px; padding: 0 20px 4px; overflow: hidden; }
+  .menu-hero { flex: 0 0 min(400px, 46vw); max-width: none; gap: 8px; align-items: flex-start; text-align: left; }
+  .menu-selo, .menu-fatos, .recorde-card { display: none; }
+  .menu-hero .logo.grande { font-size: min(clamp(26px, 4.6vw, 40px), 11vh); }
+  .slogan { font-size: 13px; line-height: 1.35; }
+  .menu-hero > .botao.cta { max-width: 100%; height: 48px; font-size: 17px; }
+  .atalhos { max-width: 100%; gap: 6px; }
+  .atalho { min-height: 46px; padding: 6px 10px; }
+  .atalho-icone { width: 28px; height: 28px; }
+  .atalho-texto b { font-size: 14px; }
+  .mini-caixa { flex: 1 1 0; min-width: 0; width: auto; max-width: calc(66dvh * 1.9); }
+  .faixa-nomes { display: none; } /* só enfeite: some para a tela baixa não precisar rolar */
+  .creditos { padding-bottom: 6px; font-size: 12px; }
+}
+
+/* ===== Menos movimento ===== */
+@media (prefers-reduced-motion: reduce) {
+  .menu-hero > *, .mini-caixa, .menu-ponto, .menu-hero .logo .sim, .botao.cta, .botao.cta::after,
+  .recorde-barra i, .faixa-nomes .trilho, .menu-hero .logo .sim::after, .botao.cta::before { animation: none !important; }
+  .botao.cta::after { display: none; }
 }

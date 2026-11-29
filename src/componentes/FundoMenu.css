@@ -1,0 +1,63 @@
+/* Fundo animado da tela de entrada: névoa, grade, feixe de luz e partículas. */
+
+.fundo-menu { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+
+/* Névoa de cor, borrada, que respira devagar */
+.fm-nevoa { position: absolute; border-radius: 50%; opacity: 0.5; will-change: transform; } /* o degradê já é macio: sem filtro de desfoque, que é caro */
+.fm-nevoa.a { width: 62vw; height: 62vw; left: -18vw; top: -22vw; background: radial-gradient(closest-side, rgba(var(--glow), 0.8), transparent); animation: fm-respira 18s ease-in-out infinite alternate; }
+.fm-nevoa.b { width: 48vw; height: 48vw; right: -14vw; bottom: -20vw; background: radial-gradient(closest-side, rgba(226, 195, 70, 0.5), transparent); animation: fm-respira 23s ease-in-out infinite alternate-reverse; }
+.fm-nevoa.c { width: 38vw; height: 38vw; left: 38vw; top: 30vh; background: radial-gradient(closest-side, rgba(64, 190, 170, 0.35), transparent); animation: fm-respira 27s ease-in-out infinite alternate; }
+@keyframes fm-respira { to { transform: translate3d(5vw, 4vh, 0) scale(1.12); } }
+
+/* Grade de papel milimetrado, que some nas bordas */
+.fm-grade {
+  position: absolute; inset: 0; opacity: 0.5;
+  background-image:
+    linear-gradient(rgba(var(--glow), 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(var(--glow), 0.09) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 75%);
+  mask-image: radial-gradient(ellipse at 50% 45%, #000 20%, transparent 75%);
+}
+
+/* Feixe de luz diagonal que atravessa a tela de tempos em tempos */
+.fm-feixe {
+  position: absolute; inset: -20% -10%; opacity: 0;
+  background: linear-gradient(105deg, transparent 42%, rgba(var(--glow), 0.14) 50%, transparent 58%);
+  animation: fm-feixe 11s ease-in-out infinite; will-change: transform, opacity;
+}
+@keyframes fm-feixe {
+  0%, 62% { transform: translateX(-60%); opacity: 0; }
+  70% { opacity: 1; }
+  100% { transform: translateX(60%); opacity: 0; }
+}
+
+/* Partículas: bolhas de vapor que sobem e balançam */
+.fm-particulas i {
+  position: absolute; bottom: -20px; border-radius: 50%; will-change: transform;
+  background: radial-gradient(circle at 35% 35%, #fff, rgba(var(--glow), 0.9) 45%, transparent 72%);
+  animation: fm-sobe linear infinite;
+}
+@keyframes fm-sobe {
+  0% { transform: translate3d(0, 0, 0) scale(0.6); }
+  50% { transform: translate3d(calc(var(--deriva) * 0.5), -55vh, 0) scale(1); }
+  100% { transform: translate3d(var(--deriva), -115vh, 0) scale(0.7); opacity: 0; }
+}
+
+/* Vinheta: escurece as bordas e dá foco ao centro */
+.fm-vinheta { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, transparent 40%, rgba(0, 0, 0, 0.55) 100%); }
+:root[data-tema='claro'] .fm-vinheta { background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(120, 150, 125, 0.35) 100%); }
+:root[data-tema='claro'] .fm-nevoa { opacity: 0.35; }
+:root[data-tema='claro'] .fm-particulas i { opacity: 0.5 !important; }
+
+@media (max-width: 720px) {
+  .fm-grade { background-size: 40px 40px; }
+  .fm-feixe { display: none; }
+  .fm-particulas i:nth-child(2n) { display: none; } /* metade das partículas: poupa o celular */
+}
+
+/* Quem pediu menos movimento ao sistema vê o fundo parado */
+@media (prefers-reduced-motion: reduce) {
+  .fm-nevoa, .fm-feixe, .fm-particulas i { animation: none !important; }
+  .fm-feixe { display: none; }
+}

@@ -277,3 +277,23 @@ describe('Usuário logado joga com o nome da conta', () => {
   });
 });
 
+describe('Tela de entrada com o jogador logado', () => {
+  it('cumprimenta pelo nome de usuário', async () => {
+    servidor.usuario = 'ana';
+    await abrir();
+    expect(await screen.findByText(/Olá, ana/)).toBeInTheDocument();
+  });
+
+  it('o recorde mostrado é o do usuário da conta, não o do último nome digitado', async () => {
+    localStorage.setItem('elementar118:jogador', JSON.stringify('Bia'));
+    localStorage.setItem('elementar118:ranking', JSON.stringify([
+      { id: '1', jogador: 'Bia', acertos: 90, tempoUsado: 300, dificuldade: 'normal', venceu: false, data: '2026-11-20T10:00:00.000Z' },
+      { id: '2', jogador: 'ana', acertos: 12, tempoUsado: 100, dificuldade: 'facil', venceu: false, data: '2026-11-21T10:00:00.000Z' },
+    ]));
+    servidor.usuario = 'ana';
+    await abrir();
+    expect(await screen.findByText('12')).toBeInTheDocument();
+    expect(screen.queryByText('90')).not.toBeInTheDocument();
+  });
+});
+

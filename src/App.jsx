@@ -64,7 +64,7 @@ export default function App() {
 
   return (
     <>
-      <Fundo />
+      <Fundo tela={tela} />
       <div className="app">
         <Topo
           mostrarLogo={tela !== 'menu'}
