@@ -525,3 +525,113 @@ describe('Desconto de tempo por erro (Normal e Difícil)', () => {
     expect(salvarPdf.mock.calls[0][0]).toMatch(/\.pdf$/);
   });
 });
+
+describe('Envio automático: não precisa apertar Enter (HU05)', () => {
+  const campo = () => screen.getByLabelText('Nome do elemento');
+  const digitar = (texto) => fireEvent.change(campo(), { target: { value: texto } }); // sem Enter
+  const esperar = (ms) => act(() => { vi.advanceTimersByTime(ms); });
+
+  function comecar(dificuldade = 'Normal') {
+    vi.useFakeTimers();
+    abrirJogo();
+    iniciarPartida({ dificuldade });
+  }
+
+  it('nome certo envia sozinho, na hora, e limpa o campo', () => {
+    comecar();
+    digitar('Ouro');
+    expect(acertosNaTela()).toBe('1/118');
+    expect(casa(79)).toHaveClass('certa');
+    expect(campo()).toHaveValue('');
+  });
+
+  it('sem acento e em maiúsculas também envia sozinho', () => {
+    comecar();
+    digitar('HIDROGENIO');
+    expect(acertosNaTela()).toBe('1/118');
+    expect(casa(1)).toHaveClass('certa');
+  });
+
+  it('vários elementos seguidos, só digitando: cada um entra assim que fica certo', () => {
+    comecar();
+    for (const nome of ['Ouro', 'Prata', 'Cobre', 'Ferro']) digitar(nome);
+    expect(acertosNaTela()).toBe('4/118');
+    expect(tempoNaTela()).toBe('12:00'); // nenhum erro
+  });
+
+  it('com erro de digitação envia depois de uma pausa, sem descontar tempo', () => {
+    comecar();
+    digitar('Hidrojenio');
+    expect(acertosNaTela()).toBe('0/118'); // ainda esperando o jogador terminar
+    esperar(500);
+    expect(acertosNaTela()).toBe('0/118');
+    esperar(500);
+    expect(acertosNaTela()).toBe('1/118');
+    expect(casa(1)).toHaveClass('certa');
+    expect(campo()).toHaveValue('');
+    expect(tempoNaTela()).toBe('11:59'); // só o segundo que passou; o erro de grafia não desconta
+  });
+
+  it('continuar digitando antes da pausa recomeça a espera', () => {
+    comecar();
+    digitar('Potasi');
+    esperar(800);
+    digitar('Potasio');
+    esperar(800);
+    expect(acertosNaTela()).toBe('0/118');
+    esperar(200);
+    expect(acertosNaTela()).toBe('1/118');
+  });
+
+  it('no meio da palavra não envia, mesmo parando de digitar', () => {
+    comecar();
+    digitar('Hidrogeni');
+    esperar(3000);
+    expect(acertosNaTela()).toBe('0/118');
+    expect(campo()).toHaveValue('Hidrogeni');
+  });
+
+  it('o que não é elemento não envia sozinho: só com Enter, e aí desconta o tempo', () => {
+    comecar();
+    digitar('Fuligem');
+    esperar(3000);
+    expect(campo()).toHaveValue('Fuligem');
+    expect(screen.queryByText(/não existe/)).not.toBeInTheDocument();
+    expect(tempoNaTela()).toBe('11:57'); // só os 3 s que passaram
+    fireEvent.submit(campo().closest('form'));
+    expect(screen.getByText(/Esse elemento não existe · −3 s/)).toBeInTheDocument();
+    expect(tempoNaTela()).toBe('11:54'); // 3 s de relógio + 3 s de desconto
+  });
+
+  it('Enter continua enviando na hora um nome com erro de digitação', () => {
+    comecar();
+    digitar('Hidrojenio');
+    fireEvent.submit(campo().closest('form'));
+    expect(acertosNaTela()).toBe('1/118');
+  });
+
+  it('repetir um elemento que já está na tabela também é enviado sozinho e desconta', () => {
+    comecar();
+    digitar('Ouro');
+    digitar('Ouro');
+    expect(acertosNaTela()).toBe('1/118');
+    expect(screen.getByText(/Ouro já está na tabela · −3 s/)).toBeInTheDocument();
+  });
+
+  it('pausar cancela um envio que estava esperando', () => {
+    comecar();
+    digitar('Hidrojenio');
+    fireEvent.click(botao('Pausar'));
+    esperar(2000);
+    fireEvent.click(botao('Continuar'));
+    esperar(2000);
+    expect(acertosNaTela()).toBe('0/118');
+  });
+
+  it('no Fácil o nome certo também envia sozinho', () => {
+    comecar('Fácil');
+    digitar('Ouro');
+    expect(acertosNaTela()).toBe('1/118');
+  });
+});
+

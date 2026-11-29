@@ -23,3 +23,5 @@
 }
 .opcao.sel b { color: var(--neon); }
 .dica-penalidade { font-size: 13px; opacity: 0.8; margin-top: 8px; }
+.jogando-como { color: var(--suave); font-size: 15px; margin-top: 2px; }
+.jogando-como b { color: var(--neon); font-weight: 500; }

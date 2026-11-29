@@ -30,7 +30,7 @@ Como jogador, quero escolher a dificuldade para o desafio combinar com o que eu 
 
 ### HU04 · Jogar partida (UC04) · Obrigatório
 Como jogador, quero digitar nomes de elementos e ver a tabela se completar para acompanhar meu progresso.
-- [ ] Enter ou o botão envia a resposta e limpa o campo.
+- [ ] Nome certo é enviado sozinho, sem Enter; nome com pequeno erro de digitação é enviado após uma pausa; o que não é elemento só é enviado com Enter ou o botão. O campo é limpo a cada envio.
 - [ ] A partida continua até completar 118/118 ou o tempo zerar.
 - [ ] Toda resposta passa pela validação (inclui o Caso 5).
 
@@ -98,4 +98,4 @@ Como jogador, quero jogar de novo ou voltar ao menu sem recarregar a página par
 ### HU15 · Jogar no celular (requisito não funcional) · Obrigatório
 Como jogador, quero jogar pelo celular para jogar em qualquer lugar.
 - [ ] Funciona no desktop e se adapta ao celular a partir de 360 px de largura.
-- [ ] No celular, só a tabela rola para o lado; o restante da tela não.
+- [ ] A tabela periódica inteira e o campo de resposta aparecem juntos na tela, sem rolar (no celular as casas ficam menores).

@@ -2,9 +2,10 @@
  * TELA · Nova partida (UC02 Iniciar partida, que inclui UC03 Selecionar dificuldade).
  *
  * Pede o nome do jogador (lembra o último usado) e a dificuldade (Normal já vem marcada).
+ * Logado: o nome é o usuário da conta, então só aparece a escolha da dificuldade.
  * Toda partida passa por aqui, então toda partida tem dificuldade.
  *
- * Props: aoComecar({ jogador, dificuldade }), aoFechar
+ * Props: usuario (nome da conta, ou null para convidado), aoComecar({ jogador, dificuldade }), aoFechar
  */
 import { useState } from 'react';
 import Modal from '../componentes/Modal.jsx';
@@ -22,29 +23,36 @@ const TEXTO_PENALIDADE = {
   dificil: 'Cada erro desconta tempo: 5 s, 10 s, 15 s...',
 };
 
-export default function NovaPartida({ aoComecar, aoFechar }) {
+export default function NovaPartida({ usuario = null, aoComecar, aoFechar }) {
   const [jogador, setJogador] = useState(carregarJogador);
   const [dificuldade, setDificuldade] = useState(DIFICULDADE_PADRAO);
-  const nomeValido = jogador.trim().length > 0;
+  const nome = usuario ?? jogador.trim();
+  const nomeValido = nome.length > 0;
 
   function comecar(evento) {
     evento.preventDefault();
-    if (nomeValido) aoComecar({ jogador: jogador.trim(), dificuldade });
+    if (nomeValido) aoComecar({ jogador: nome, dificuldade });
   }
 
   return (
     <Modal titulo="Nova partida" aoFechar={aoFechar}>
       <form className="nova-partida" onSubmit={comecar}>
-        <label htmlFor="nome-jogador">Seu nome</label>
-        <input
-          id="nome-jogador"
-          value={jogador}
-          onChange={(e) => setJogador(e.target.value)}
-          maxLength={16}
-          placeholder="Como você quer aparecer no ranking?"
-          autoComplete="off"
-          autoFocus
-        />
+        {usuario ? (
+          <p className="jogando-como">Jogando como <b>{usuario}</b></p>
+        ) : (
+          <>
+            <label htmlFor="nome-jogador">Seu nome</label>
+            <input
+              id="nome-jogador"
+              value={jogador}
+              onChange={(e) => setJogador(e.target.value)}
+              maxLength={16}
+              placeholder="Como você quer aparecer no ranking?"
+              autoComplete="off"
+              autoFocus
+            />
+          </>
+        )}
 
         <span className="rotulo" id="rotulo-dificuldade">Dificuldade</span>
         <div className="dificuldades" role="radiogroup" aria-labelledby="rotulo-dificuldade">

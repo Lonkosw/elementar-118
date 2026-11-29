@@ -1,9 +1,12 @@
 /**
  * HOOK · Quem está logado agora.
  *
- * Devolve { usuario, servidor } onde "usuario" é o nome do jogador logado (ou null,
+ * Devolve { usuario, servidor, definirUsuario } onde "usuario" é o nome do jogador logado (ou null,
  * quando é convidado) e "servidor" diz se o Supabase está configurado.
  * Ao entrar, reenvia as partidas que ficaram na fila por falta de internet.
+ *
+ * "definirUsuario(nome)" é chamado assim que o login ou o cadastro dá certo: o jogo já mostra o
+ * jogador logado, sem esperar nenhum aviso do servidor.
  *
  * Quem usa: App.jsx
  */
@@ -29,5 +32,10 @@ export function useConta() {
     };
   }, []);
 
-  return { usuario, servidor: servidorAtivo() };
+  const definirUsuario = (nome) => {
+    setUsuario(nome);
+    if (nome) sincronizarPartida().catch(() => {});
+  };
+
+  return { usuario, servidor: servidorAtivo(), definirUsuario };
 }

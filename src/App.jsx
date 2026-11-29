@@ -28,7 +28,7 @@ export default function App() {
   const [chavePartida, setChavePartida] = useState(0);
   const [escolhendoPartida, setEscolhendoPartida] = useState(false);
   const [entrandoNaConta, setEntrandoNaConta] = useState(false);
-  const { usuario, servidor } = useConta();
+  const { usuario, servidor, definirUsuario } = useConta();
   const [tema, alternarTema] = useTema();
 
   // O CSS usa data-tela para mudar o fundo (foto no menu, névoa no jogo)
@@ -103,13 +103,16 @@ export default function App() {
 
       {entrandoNaConta && (
         <Conta
-          aoConcluir={() => setEntrandoNaConta(false)}
+          aoConcluir={(nome) => {
+            definirUsuario(nome); // criou a conta ou entrou: já fica logado, sem entrar de novo
+            setEntrandoNaConta(false);
+          }}
           aoFechar={() => setEntrandoNaConta(false)}
         />
       )}
 
       {escolhendoPartida && (
-        <NovaPartida aoComecar={comecarPartida} aoFechar={() => setEscolhendoPartida(false)} />
+        <NovaPartida usuario={usuario} aoComecar={comecarPartida} aoFechar={() => setEscolhendoPartida(false)} />
       )}
     </>
   );

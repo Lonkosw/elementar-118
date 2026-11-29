@@ -12,8 +12,13 @@ export default function ComoJogar({ aoFechar }) {
     <Modal titulo="Como jogar" aoFechar={aoFechar}>
       <div className="instrucoes">
         <p>
-          A tabela periódica começa em branco. Digite o nome de um dos <b>118 elementos</b> e
-          aperte <kbd>Enter</kbd>. Acentos, maiúsculas e espaços não importam.
+          A tabela periódica começa em branco. Digite o nome de um dos <b>118 elementos</b>.
+          Acentos, maiúsculas e espaços não importam.
+        </p>
+        <p>
+          <b>Não precisa apertar Enter:</b> o nome certo é enviado sozinho. Com um errinho de
+          digitação (uma letra trocada, a mais ou a menos), ele é enviado quando você faz uma pausa.
+          Só o que não é elemento precisa de <kbd>Enter</kbd>, e aí o erro conta.
         </p>
         <ul>
           <li><b>Acertou:</b> a casa acende com o símbolo e o nome.</li>

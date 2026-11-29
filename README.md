@@ -11,8 +11,13 @@ Projeto de Análise e Projeto de Sistemas (TI23L), UTFPR Campo Mourão, 2º seme
 
 ## Regras
 
-- O jogador digita o nome de um elemento e aperta Enter. Acentos, maiúsculas e espaços são
-  ignorados, e sinônimos são aceitos (Azoto, Volfrâmio…).
+- O jogador digita o nome de um elemento. Acentos, maiúsculas e espaços são ignorados, e sinônimos
+  são aceitos (Azoto, Volfrâmio…). **Não precisa apertar Enter:** o nome certo é enviado sozinho; com
+  um pequeno erro de digitação (1 letra trocada, a mais ou a menos) é enviado depois de uma pausa;
+  só o que não é elemento (fuligem, nitrato) precisa de Enter, e aí desconta o tempo.
+- **Tela:** a tabela periódica inteira e o campo de resposta cabem juntos na tela, sem rolar, do
+  desktop ao celular (as casas se ajustam ao espaço). No celular na horizontal o painel fica à esquerda.
+- **Conta:** quem entra na conta joga com o nome de usuário, sem digitar o nome de novo.
 - **Acertou:** a casa acende com o símbolo e o nome, e aparece "+1 Acertou!".
 - **Já digitado:** a casa pisca e aparece "já está na tabela".
 - **Não existe:** o campo treme e aparece "Esse elemento não existe".

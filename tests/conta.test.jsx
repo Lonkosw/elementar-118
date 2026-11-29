@@ -16,13 +16,13 @@ vi.mock('jspdf', async (importOriginal) => {
 
 // Servidor de mentira: guarda quem está logado e avisa quem estiver ouvindo.
 const { servidor } = vi.hoisted(() => ({
-  servidor: { ativo: true, usuario: null, ouvintes: [], partidas: [], falharListagem: false, senhaCerta: '123456', enviadas: [] },
+  servidor: { ativo: true, usuario: null, ouvintes: [], partidas: [], falharListagem: false, senhaCerta: '123456', enviadas: [], semEvento: false },
 }));
 vi.mock('../src/servidor/api.js', async (importOriginal) => {
   const original = await importOriginal();
   const definir = (nome) => {
     servidor.usuario = nome;
-    servidor.ouvintes.forEach((f) => f(nome));
+    if (!servidor.semEvento) servidor.ouvintes.forEach((f) => f(nome)); // semEvento: o servidor não avisa ninguém
   };
   return {
     ...original,
@@ -64,7 +64,7 @@ const abrir = () => act(async () => { render(<App />); });
 
 beforeEach(() => {
   localStorage.clear();
-  Object.assign(servidor, { ativo: true, usuario: null, ouvintes: [], partidas: [], falharListagem: false, enviadas: [] });
+  Object.assign(servidor, { ativo: true, usuario: null, ouvintes: [], partidas: [], falharListagem: false, enviadas: [], semEvento: false });
   salvarPdf.mockClear();
 });
 
@@ -191,7 +191,13 @@ describe('Perfil do jogador', () => {
 describe('Partidas enviadas ao servidor', () => {
   async function jogarEDesistir() {
     await abrir();
-    iniciarPartida();
+    if (servidor.usuario) {
+      // logado: o nome é o da conta, só falta escolher a dificuldade (Normal já vem marcada)
+      fireEvent.click(await screen.findByRole('button', { name: 'Iniciar jogo' }));
+      fireEvent.click(botao('Começar'));
+    } else {
+      iniciarPartida();
+    }
     responder('Ouro');
     responder('Fuligem');
     fireEvent.click(botao('Desistir'));
@@ -203,7 +209,7 @@ describe('Partidas enviadas ao servidor', () => {
     await jogarEDesistir();
     await waitFor(() => expect(servidor.enviadas).toHaveLength(1));
     expect(servidor.enviadas[0]).toMatchObject({
-      jogador: 'Ana', acertos: 1, elementos: [79], dificuldade: 'normal', tempoDescontado: 3,
+      jogador: 'ana', acertos: 1, elementos: [79], dificuldade: 'normal', tempoDescontado: 3,
     });
     expect(servidor.enviadas[0].erros).toHaveLength(1);
   });
@@ -214,3 +220,60 @@ describe('Partidas enviadas ao servidor', () => {
     expect(JSON.parse(localStorage.getItem('elementar118:ranking'))).toHaveLength(1);
   });
 });
+
+describe('Usuário logado joga com o nome da conta', () => {
+  it('criar conta já deixa o jogador logado, mesmo que o servidor não avise ninguém', async () => {
+    servidor.semEvento = true;
+    await abrir();
+    fireEvent.click(botao('Entrar'));
+    fireEvent.click(screen.getByRole('tab', { name: 'Criar conta' }));
+    fireEvent.change(screen.getByLabelText('Usuário'), { target: { value: 'bia' } });
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: 'senhaboa' } });
+    fireEvent.submit(screen.getByLabelText('Usuário').closest('form'));
+    expect(await screen.findByRole('button', { name: 'Perfil' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Entrar' })).not.toBeInTheDocument();
+  });
+
+  it('entrar numa conta existente também já fica logado, sem entrar de novo', async () => {
+    servidor.semEvento = true;
+    await abrir();
+    fireEvent.click(botao('Entrar'));
+    fireEvent.change(screen.getByLabelText('Usuário'), { target: { value: 'ana' } });
+    fireEvent.change(screen.getByLabelText('Senha'), { target: { value: '123456' } });
+    fireEvent.submit(screen.getByLabelText('Usuário').closest('form'));
+    expect(await screen.findByRole('button', { name: 'Perfil' })).toBeInTheDocument();
+  });
+
+  it('logado, a janela Nova partida não pede o nome: mostra "Jogando como" e só a dificuldade', async () => {
+    servidor.usuario = 'ana';
+    await abrir();
+    fireEvent.click(await screen.findByRole('button', { name: 'Perfil' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Jogar' }));
+    expect(screen.queryByLabelText('Seu nome')).not.toBeInTheDocument();
+    expect(screen.getByText(/Jogando como/)).toHaveTextContent('Jogando como ana');
+    expect(screen.getByRole('radio', { name: /Difícil/ })).toBeInTheDocument();
+    expect(botao('Começar')).toBeEnabled();
+  });
+
+  it('logado, a partida usa o usuário da conta como nome do jogador', async () => {
+    servidor.usuario = 'ana';
+    await abrir();
+    fireEvent.click(await screen.findByRole('button', { name: 'Iniciar jogo' }));
+    fireEvent.click(screen.getByRole('radio', { name: /Fácil/ }));
+    fireEvent.click(botao('Começar'));
+    expect(await screen.findByLabelText('Nome do elemento')).toBeInTheDocument();
+    expect(screen.getByTitle('Jogador atual')).toHaveTextContent('ana');
+    fireEvent.click(botao('Desistir'));
+    await act(async () => { fireEvent.click(screen.getAllByRole('button', { name: 'Desistir' }).at(-1)); });
+    await waitFor(() => expect(servidor.enviadas).toHaveLength(1));
+    expect(servidor.enviadas[0]).toMatchObject({ jogador: 'ana', dificuldade: 'facil' });
+  });
+
+  it('convidado continua digitando o nome', async () => {
+    await abrir();
+    fireEvent.click(botao('Iniciar jogo'));
+    expect(screen.getByLabelText('Seu nome')).toBeInTheDocument();
+    expect(screen.queryByText(/Jogando como/)).not.toBeInTheDocument();
+  });
+});
+
