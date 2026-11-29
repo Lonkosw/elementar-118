@@ -27,5 +27,7 @@
   .resultado h1 { font-size: 28px; }
   .resultado .numeros { width: 100%; }
   .resultado .acoes { width: 100%; }
-  .resultado .acoes .botao { flex: 1 1 100%; }
+  .resultado .acoes { gap: 8px; }
+  .resultado .acoes .botao { flex: 1 1 calc(50% - 4px); height: 46px; padding: 0 12px; }
+  .resultado { gap: 8px; }
 }

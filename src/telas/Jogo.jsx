@@ -89,7 +89,6 @@ export default function Jogo({ config, aoJogarNovamente, aoRanking, aoMenu }) {
           resposta={encerrada ? null : resposta}
           oculta={pausado}
         />
-        <p className="dica-mob">Arraste para ver a tabela inteira</p>
       </main>
 
       {pausado && (

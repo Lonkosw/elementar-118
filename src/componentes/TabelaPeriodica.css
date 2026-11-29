@@ -1,21 +1,39 @@
 /* Tabela periódica: grade de 18 colunas, 7 linhas + vão + 2 linhas (lantanídeos e actinídeos). */
 
-.rolagem { width: 100%; overflow: auto; flex: 1; min-height: 0; display: flex; }
+.rolagem {
+  /* A tabela inteira cabe no espaço que sobra na tela: nada de rolar para ver todos os elementos.
+     "container-type: size" deixa a tabela medir esta caixa (unidades cqw e cqh). */
+  container-type: size;
+  flex: 1 1 0; min-height: 190px; width: 100%;
+  display: grid; place-items: center; overflow: hidden;
+}
 .tabela {
-  margin: auto; display: grid; gap: 5px; padding: 14px; width: 100%; min-width: 780px; max-width: 1220px;
-  grid-template-columns: repeat(18, minmax(40px, 62px));
-  grid-template-rows: repeat(7, minmax(38px, 46px)) 8px repeat(2, minmax(38px, 46px));
+  /* --c é o lado de cada casa: o maior que cabe na largura (18 colunas) e na altura (9 linhas + vão). */
+  --c: max(14px, min(calc((100cqw - 8px) / 19.8), calc((100cqh - 8px) / 10.3)));
+  display: grid; gap: calc(var(--c) * 0.1);
+  grid-template-columns: repeat(18, var(--c));
+  grid-template-rows: repeat(7, var(--c)) calc(var(--c) * 0.25) repeat(2, var(--c));
 }
 .tabela.oculta { visibility: hidden; }
 
 .casa {
-  position: relative; border-radius: 7px; background: var(--celula); border: 1px solid var(--celula-borda);
+  position: relative; border-radius: calc(var(--c) * 0.14); background: var(--celula); border: 1px solid var(--celula-borda);
   display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: default;
   transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s, background 0.15s;
 }
-.casa .n { position: absolute; top: 3px; left: 5px; font-size: 10px; color: var(--numero); }
-.casa .s { font-size: clamp(14px, 1.3vw, 19px); font-weight: 500; color: transparent; }
-.casa .nm { font-size: 8.5px; color: transparent; max-width: 95%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* O texto de cada casa acompanha o tamanho da casa */
+.casa .n { position: absolute; top: calc(var(--c) * 0.06); left: calc(var(--c) * 0.1); font-size: calc(var(--c) * 0.22); color: var(--numero); }
+.casa .s { font-size: min(calc(var(--c) * 0.5), 28px); font-weight: 500; color: transparent; }
+.casa .nm { display: none; font-size: calc(var(--c) * 0.17); color: transparent; max-width: 95%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Tabela pequena (celular): sem número nas casas vazias, para o símbolo respirar */
+@container (max-width: 520px) {
+  .casa .n { display: none; }
+}
+/* Tabela grande: aparece também o nome do elemento acertado */
+@container (min-width: 880px) and (min-height: 430px) {
+  .casa .nm { display: block; }
+}
 
 /* Acertou: a casa acende com símbolo e nome */
 .casa.certa { background: rgba(var(--glow), 0.13); border-color: rgba(var(--glow), 0.55); }
@@ -53,24 +71,12 @@
 }
 
 /* Marcadores "57–71" e "89–103" */
-.casa.faixa { background: transparent; border-style: dashed; color: var(--numero); font-size: 10px; }
+.casa.faixa { background: transparent; border-style: dashed; color: var(--numero); font-size: calc(var(--c) * 0.2); text-align: center; line-height: 1.1; }
 @media (hover: hover) {
   .casa.faixa:hover { transform: none; box-shadow: none; border-color: var(--celula-borda); }
 }
 
-@media (max-width: 720px) {
-  /* No celular só a tabela rola para o lado */
-  .rolagem {
-    display: block; flex: 0 0 auto; margin: 0 -16px; width: calc(100% + 32px);
-    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent);
-  }
-  .tabela {
-    margin: 0; min-width: 0; width: max-content; padding: 10px 16px; gap: 4px;
-    grid-template-columns: repeat(18, 38px); grid-template-rows: repeat(7, 40px) 6px repeat(2, 40px);
-  }
-  .casa { border-radius: 6px; }
-  .casa .n { font-size: 8px; top: 2px; left: 3px; }
-  .casa .s { font-size: 15px; margin-top: 6px; }
-  .casa .nm { display: none; }
-  .casa.faixa { font-size: 8px; text-align: center; line-height: 1.1; }
+/* Celular em pé: a tabela usa a largura toda da tela e fica logo abaixo dos botões */
+@media (max-width: 720px) and (orientation: portrait) {
+  .rolagem { align-items: start; padding-top: 10px; }
 }

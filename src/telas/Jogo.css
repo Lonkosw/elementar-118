@@ -1,4 +1,4 @@
-/* Tela da partida. Rola na vertical quando o resultado empurra a tabela para baixo. */
+/* Tela da partida. O campo e a tabela inteira cabem juntos na tela; só rola se o resultado ocupar muito espaço. */
 
 .jogo {
   flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 14px;
@@ -6,11 +6,10 @@
 }
 .controles { display: flex; gap: 10px; }
 .controles .botao { height: 48px; font-size: 15px; padding: 0 18px; }
-.dica-mob { display: none; color: var(--suave); font-size: 12px; text-align: center; }
 
 @media (max-width: 720px) {
   .jogo { gap: 12px; padding-left: 16px; padding-right: 16px; }
-  .dica-mob { display: block; }
+  .jogo > .rolagem { margin-inline: -16px; width: calc(100% + 32px); } /* a tabela usa a largura toda da tela */
 }
 
 /* Celular na horizontal (pouca altura): topo e controles mais compactos para a tabela aparecer logo */
@@ -24,4 +23,20 @@
   .jogo .entrada .botao span { display: inline; }
   .controles .botao { height: 44px; }
   .jogo .avisos { min-height: 30px; }
+}
+
+/* Celular na horizontal: informações e campo na esquerda, tabela inteira na direita */
+@media (max-height: 500px) and (orientation: landscape) {
+  .jogo {
+    display: grid; grid-template-columns: minmax(270px, 38%) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 12px; row-gap: 6px; align-items: start; align-content: start;
+  }
+  .jogo > * { grid-column: 1; }
+  .jogo > .avisos { height: 34px; }
+  .jogo > .rolagem { grid-column: 2; grid-row: 1 / -1; align-self: stretch; height: 100%; }
+  .jogo .entrada, .jogo .placar, .jogo .resultado { width: 100%; }
+  .jogo .hud { width: 100%; gap: 6px; }
+  .jogo .stat { min-width: 0; flex: 1; padding: 4px 6px; } /* os 3 cartões cabem na coluna da esquerda */
+  .jogo .stat b { font-size: 16px; }
+  .jogo .toast { font-size: 13px; padding: 4px 12px 4px 5px; white-space: nowrap; }
 }

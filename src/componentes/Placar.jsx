@@ -31,12 +31,15 @@ export default function Placar({ tempoRestante, acertos, dificuldade, tempoDesco
           <b className="dificuldade">{buscarDificuldade(dificuldade).nome}</b>
         </div>
       </div>
-      {tempoDescontado > 0 && (
-        <p className="descontado" aria-label="Tempo descontado por erros">
-          Erros já custaram −{tempoDescontado} s
-        </p>
-      )}
-      {critico && <p className="aviso-tempo" role="alert">Falta menos de 1 minuto!</p>}
+      {/* Altura fixa: o aviso aparece sem empurrar a tabela, que mede o espaço que sobra */}
+      <div className="avisos-placar">
+        {tempoDescontado > 0 && (
+          <p className="descontado" aria-label="Tempo descontado por erros">
+            Erros já custaram −{tempoDescontado} s
+          </p>
+        )}
+        {critico && <p className="aviso-tempo" role="alert">Falta menos de 1 minuto!</p>}
+      </div>
     </div>
   );
 }

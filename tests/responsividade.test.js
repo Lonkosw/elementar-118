@@ -24,11 +24,16 @@ describe('HU15 · responsividade', () => {
     expect(css).toContain('@media (max-width: 720px)');
   });
 
-  it('HU15: no celular só a tabela rola para o lado (a página não rola)', () => {
+  it('HU15: a tabela inteira cabe na tela junto com o campo de resposta (sem rolar)', () => {
     const tabela = ler('src/componentes/TabelaPeriodica.css');
-    expect(tabela).toMatch(/\.rolagem\s*{[^}]*overflow:\s*auto/);                    // a tabela tem a própria rolagem
-    expect(tabela).toMatch(/@media \(max-width: 720px\)[\s\S]*width: max-content/);  // e é mais larga que a tela
-    expect(ler('src/estilos/global.css')).toMatch(/body\s*{[^}]*overflow:\s*hidden/); // a página em si não rola de lado
+    // a caixa da tabela mede o espaço que sobra e a tabela escolhe o maior tamanho de casa que cabe
+    expect(tabela).toMatch(/\.rolagem\s*{[^}]*container-type:\s*size/);
+    expect(tabela).toMatch(/\.rolagem\s*{[^}]*overflow:\s*hidden/);
+    expect(tabela).toMatch(/--c:\s*max\([^;]*min\([^;]*100cqw[^;]*100cqh/);
+    expect(tabela).toMatch(/grid-template-columns:\s*repeat\(18,\s*var\(--c\)\)/);
+    expect(tabela).not.toMatch(/min-width:\s*780px/);   // nada de tabela larga demais para a tela
+    expect(tabela).not.toMatch(/width:\s*max-content/);
+    expect(ler('src/estilos/global.css')).toMatch(/body\s*{[^}]*overflow:\s*hidden/); // a página em si não rola
   });
 });
 
