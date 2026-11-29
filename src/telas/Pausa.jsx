@@ -11,7 +11,7 @@ import './Pausa.css';
 
 export default function Pausa({ aoContinuar, aoReiniciar, aoMenu }) {
   return (
-    <Modal titulo="Pausado" aoFechar={aoContinuar} mostrarX={false}>
+    <Modal titulo="Pausado" aoFechar={aoContinuar} mostrarX={false} silencioso>
       <p className="pausa-texto">O tempo está parado e a tabela escondida.</p>
       <div className="pausa-botoes">
         <Botao variante="primario" icone={IconePlay} onClick={aoContinuar}>Continuar</Botao>

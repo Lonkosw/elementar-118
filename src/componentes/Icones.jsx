@@ -42,3 +42,10 @@ export const IconeLua = () => (
 export const IconeUsuario = () => (
   <svg {...base} {...traco} width={20} height={20}><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
 );
+export const IconeSom = () => (
+  <svg {...base} {...traco} width={18} height={18}><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11" /></svg>
+);
+export const IconeMudo = () => (
+  <svg {...base} {...traco} width={18} height={18}><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM16 9.5l5 5M21 9.5l-5 5" /></svg>
+);
+

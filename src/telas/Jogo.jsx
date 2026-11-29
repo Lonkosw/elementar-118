@@ -2,6 +2,8 @@
  * TELA · Partida (UC04 Jogar partida, com UC05, UC06, UC07, UC08 e UC09).
  *
  * Durante o jogo: placar, campo de resposta, mensagens e a tabela.
+ * Toca os sons: acerto (por categoria), nível, erro (mais grave com mais desconto), pausa e,
+ * no último minuto, o contador Geiger e a tensão da música.
  * No fim: o resultado aparece no lugar do campo e a tabela mostra o que faltou.
  *
  * Props:
@@ -9,9 +11,10 @@
  *   aoJogarNovamente       recomeça com as mesmas configurações (UC14)
  *   aoRanking, aoMenu      navegação
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ELEMENTOS } from '../dados/elementos.js';
 import { usePartida } from '../hooks/usePartida.js';
+import { som } from '../audio/som.js';
 import { partidaEncerrada, elementosFaltantes } from '../logica/partida.js';
 import Placar from '../componentes/Placar.jsx';
 import CampoResposta from '../componentes/CampoResposta.jsx';
@@ -50,6 +53,34 @@ export default function Jogo({ config, aoJogarNovamente, aoRanking, aoMenu }) {
   }
 
   const resposta = partida.resposta;
+
+  // ===== Sons da partida =====
+  // Cada resposta nova (numeroDaResposta muda) toca o som do que aconteceu
+  useEffect(() => {
+    if (!resposta) return;
+    if (resposta.tipo === 'acertou') {
+      som.acerto(resposta.elemento.categoria);
+      if (resposta.subiuNivel) som.nivel();
+    } else {
+      som.erro(resposta.tipo, resposta.desconto);
+    }
+  }, [resposta?.numeroDaResposta]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Pausa e continuar
+  const statusAnterior = useRef(partida.status);
+  useEffect(() => {
+    if (statusAnterior.current === 'andamento' && partida.status === 'pausado') som.pausa();
+    if (statusAnterior.current === 'pausado' && partida.status === 'andamento') som.continuar();
+    statusAnterior.current = partida.status;
+  }, [partida.status]);
+
+  // Último minuto: um tique do Geiger por segundo e a música fica tensa
+  const ultimoMinuto = andamento && partida.tempoRestante > 0 && partida.tempoRestante <= 60;
+  useEffect(() => {
+    som.tensao(ultimoMinuto);
+    if (ultimoMinuto) som.geiger(partida.tempoRestante);
+  }, [ultimoMinuto, partida.tempoRestante]);
+  useEffect(() => () => som.tensao(false), []); // ao sair da partida a música volta ao normal
   const tremer = resposta?.tipo === 'inexistente' ? resposta.numeroDaResposta : 0;
   const faltantes = derrota ? elementosFaltantes(partida, ELEMENTOS).map((e) => e.numero) : [];
 

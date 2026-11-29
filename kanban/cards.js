@@ -1,7 +1,7 @@
 // Fonte dos cartões do quadro. Para atualizar o progresso da equipe: edite "col" e faça commit.
 // Colunas: backlog | todo | doing | review | done
 // tipo: obrigatorio | extra | doc
-window.KANBAN_VERSAO = 4; // aumente ao mudar este arquivo para sobrepor o que estiver salvo no navegador
+window.KANBAN_VERSAO = 5; // aumente ao mudar este arquivo para sobrepor o que estiver salvo no navegador
 window.KANBAN_CARDS = [
   // ---- 3º bimestre (entregue em 01/10/2026) ----
   { id: "D01", titulo: "Diagrama de casos de uso (include/extend)", tipo: "doc", col: "done", prazo: "2026-10-01", ref: "docs/casos-de-uso.md" },
@@ -27,7 +27,7 @@ window.KANBAN_CARDS = [
   { id: "HU03", titulo: "Selecionar dificuldade (15:00 / 12:00 / 10:00)", tipo: "extra", col: "done", prazo: "2026-12-03" },
   { id: "HU11", titulo: "Tela de conquistas", tipo: "extra", col: "done" },
   { id: "HU12", titulo: "Desbloquear conquistas durante a partida", tipo: "extra", col: "done" },
-  { id: "X01", titulo: "Efeitos sonoros com opção de mudo", tipo: "extra", col: "backlog" },
+  { id: "X01", titulo: "Efeitos sonoros com opção de mudo", tipo: "extra", col: "review" },
 
   // ---- 4º bimestre: entrega ----
   { id: "E01", titulo: "Atualizar diagrama de casos de uso", tipo: "doc", col: "todo", prazo: "2026-12-03" },

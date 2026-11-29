@@ -15,6 +15,7 @@ const CHAVES = {
   jogador: `${PREFIXO}jogador`,         // último nome usado
   ultimaPartida: `${PREFIXO}ultima`,    // id do último resultado (destaque no ranking)
   tema: `${PREFIXO}tema`,               // 'escuro' | 'claro'
+  som: `${PREFIXO}som`,                 // true | false: som ligado ou mudo
   pendentes: `${PREFIXO}pendentes`,     // partidas que ainda não chegaram ao servidor
 };
 
@@ -73,6 +74,9 @@ export function salvarConquistas(ids, dataIso = new Date().toISOString()) {
 
 export const carregarJogador = () => ler(CHAVES.jogador, '');
 export const salvarJogador = (nome) => escrever(CHAVES.jogador, nome);
+
+export const carregarSom = () => ler(CHAVES.som, true) !== false; // ligado por padrão
+export const salvarSom = (ligado) => escrever(CHAVES.som, ligado);
 
 export const carregarTema = () => ler(CHAVES.tema, 'escuro');
 export const salvarTema = (tema) => escrever(CHAVES.tema, tema);

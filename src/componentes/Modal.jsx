@@ -5,12 +5,15 @@
  * - clicar no fundo escuro também;
  * - ao abrir, o foco vai para a janela e, ao fechar, volta para onde estava.
  *
- * Props: titulo, aoFechar, mostrarX (padrão true), children
+ * Toca um "swoosh" ao abrir e ao fechar (a pausa passa "silencioso", pois tem o som próprio).
+ *
+ * Props: titulo, aoFechar, mostrarX (padrão true), silencioso (padrão false), children
  */
 import { useEffect, useId, useRef } from 'react';
+import { som } from '../audio/som.js';
 import './Modal.css';
 
-export default function Modal({ titulo, aoFechar, mostrarX = true, children }) {
+export default function Modal({ titulo, aoFechar, mostrarX = true, silencioso = false, children }) {
   const idTitulo = useId();
   const janela = useRef(null);
   const fechar = useRef(aoFechar);
@@ -28,7 +31,9 @@ export default function Modal({ titulo, aoFechar, mostrarX = true, children }) {
       if (evento.key === 'Escape') fechar.current();
     };
     document.addEventListener('keydown', aoApertarTecla);
+    if (!silencioso) som.abrirJanela();
     return () => {
+      if (!silencioso) som.fecharJanela();
       document.removeEventListener('keydown', aoApertarTecla);
       anterior?.focus?.();
     };

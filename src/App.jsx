@@ -10,6 +10,8 @@
 import { useEffect, useState } from 'react';
 import { useTema } from './hooks/useTema.js';
 import { useConta } from './hooks/useConta.js';
+import { useSomLigado } from './hooks/useSom.js';
+import { som } from './audio/som.js';
 import { sair } from './servidor/api.js';
 import { salvarJogador } from './armazenamento/armazenamento.js';
 import Fundo from './componentes/Fundo.jsx';
@@ -29,6 +31,10 @@ export default function App() {
   const [escolhendoPartida, setEscolhendoPartida] = useState(false);
   const [entrandoNaConta, setEntrandoNaConta] = useState(false);
   const { usuario, servidor, definirUsuario } = useConta();
+  const somLigado = useSomLigado();
+
+  // Libera o áudio no primeiro toque ou tecla (regra dos navegadores) e liga cliques e a tecla M
+  useEffect(() => som.instalar(), []);
   const [tema, alternarTema] = useTema();
 
   // O CSS usa data-tela para mudar o fundo (foto no menu, névoa no jogo)
@@ -65,6 +71,9 @@ export default function App() {
           jogador={tela !== 'menu' ? config?.jogador : null}
           tema={tema}
           aoAlternarTema={alternarTema}
+          somDisponivel={som.disponivel()}
+          somLigado={somLigado}
+          aoAlternarSom={som.alternar}
         />
 
         {tela === 'menu' && (

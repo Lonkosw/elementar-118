@@ -18,6 +18,12 @@ Projeto de Análise e Projeto de Sistemas (TI23L), UTFPR Campo Mourão, 2º seme
 - **Tela:** a tabela periódica inteira e o campo de resposta cabem juntos na tela, sem rolar, do
   desktop ao celular (as casas se ajustam ao espaço). No celular na horizontal o painel fica à esquerda.
 - **Conta:** quem entra na conta joga com o nome de usuário, sem digitar o nome de novo.
+- **Som (extra):** efeitos e música ambiente de "laboratório sombrio", todos sintetizados pelo
+  navegador (sem arquivos de áudio). O acerto muda de timbre conforme a categoria do elemento
+  (metais brilhantes, gases nobres arejados...), o erro fica mais grave quanto maior o desconto de
+  tempo, e no último minuto um contador Geiger acelera até o fim. Há "swoosh" nas janelas, "tic" nos
+  botões e um efeito ao pausar. O botão de alto-falante no topo (ou a tecla **M**) liga e desliga o
+  som, e a escolha fica salva. Os timbres e volumes ficam em `src/audio/config.js`.
 - **Acertou:** a casa acende com o símbolo e o nome, e aparece "+1 Acertou!".
 - **Já digitado:** a casa pisca e aparece "já está na tabela".
 - **Não existe:** o campo treme e aparece "Esse elemento não existe".
@@ -102,7 +108,7 @@ Cada arquivo começa com um comentário dizendo o que faz e quem o usa.
 
 ## Testes automáticos
 
-`npm test` roda mais de 200 testes e também confere o código contra os documentos:
+`npm test` roda quase 300 testes e também confere o código contra os documentos:
 
 | Arquivo | O que verifica |
 |---|---|
@@ -110,6 +116,7 @@ Cada arquivo começa com um comentário dizendo o que faz e quem o usa.
 | `telas.test.jsx` | O jogador usando o jogo de verdade, uma história por vez (HU01 a HU14) |
 | `responsividade.test.js` | Regras de CSS do celular (HU15) |
 | `relatorioPartida`, `relatorioGeral`, `servidor`, `conta` | Relatórios em PDF, fila de envio ao servidor e as telas de conta e perfil |
+| `som`, `somTela` | Efeitos e música: timbres, mudo salvo, tecla M, Geiger no último minuto e o som certo em cada momento do jogo |
 | `documentacao.test.js` | Toda HU e todo UC têm teste; cada `<<include>>`/`<<extend>>` do diagrama tem teste; tempos e mensagens das histórias existem no código; elementos, posições, textos e cores são iguais aos do protótipo |
 
 O nome de cada teste começa com o ID da história (`HU05: ...`) e cada grupo com o caso de uso
@@ -117,8 +124,8 @@ O nome de cada teste começa com o ID da história (`HU05: ...`) e cada grupo co
 
 ## Extras implementados
 
-Níveis de dificuldade (UC03), conquistas (UC11 e UC12), tema claro/escuro, desconto de tempo por
-erro, relatórios em PDF e conta de jogador.
+Níveis de dificuldade (UC03), conquistas (UC11 e UC12), tema claro/escuro, efeitos sonoros e música
+com opção de mudo, desconto de tempo por erro, relatórios em PDF e conta de jogador.
 
 ### Conta, perfil e relatório geral (opcional)
 
