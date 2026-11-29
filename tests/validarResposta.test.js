@@ -59,8 +59,8 @@ describe('UC05 · erro de digitação (HU05)', () => {
     expect(distancia('oxigeino', 'oxigenio')).toBe(1);     // duas letras trocadas de lugar
   });
 
-  it('HU05: nomes curtos não aceitam erro, os médios aceitam 1 letra e os longos 2', () => {
-    expect([3, 4, 5, 9, 10, 14].map(limiteDeErros)).toEqual([0, 0, 1, 1, 2, 2]);
+  it('HU05: nomes curtos não aceitam erro, os médios aceitam 1 letra e só os muito longos 2', () => {
+    expect([3, 4, 5, 9, 10, 11, 12, 14].map(limiteDeErros)).toEqual([0, 0, 1, 1, 1, 1, 2, 2]);
   });
 
   it('HU05: aceita o elemento escrito com um pequeno erro e avisa que foi aproximado', () => {
@@ -124,6 +124,26 @@ describe('UC05 · envio automático sem apertar Enter (HU05)', () => {
     for (const nome of nomes) {
       expect(nomes.filter((outro) => outro !== nome && outro.startsWith(nome))).toEqual([]);
     }
+  });
+});
+
+describe('Elemento 117 · Tenesso', () => {
+  it('HU05: o nome em português é Tenesso, sem sinônimos', () => {
+    expect(ELEMENTOS[116].nome).toBe('Tenesso');
+    expect(ELEMENTOS[116].sinonimos).toEqual([]);
+    expect(validarResposta('Tenesso', []).tipo).toBe('acertou');
+    expect(validarResposta('tenesso', []).elemento.numero).toBe(117);
+  });
+
+  it('HU05: o nome em inglês (Tennessine) e as grafias antigas (Tenessino, Tennessino) não valem', () => {
+    for (const palavra of ['Tennessine', 'tennessine', 'Tenessine', 'Tenessino', 'Tennessino']) {
+      expect(validarResposta(palavra, []).tipo).toBe('inexistente');
+    }
+  });
+
+  it('HU05: Tenesso é enviado sozinho, sem Enter', () => {
+    expect(quandoEnviar('Tenesso')).toBe('agora');
+    expect(quandoEnviar('Tennessine')).toBeNull();
   });
 });
 

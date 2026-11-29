@@ -5,7 +5,7 @@
  *
  * Aceita o nome certo (sem acento, maiúscula ou espaço), os sinônimos e também um pequeno erro
  * de digitação: 1 letra trocada, a mais, a menos ou duas letras trocadas de lugar
- * (2 letras de diferença em nomes com 10 ou mais letras). "Fuligem" e "nitrato" continuam erro.
+ * (2 letras de diferença só em nomes com 12 ou mais letras). "Fuligem" e "nitrato" continuam erro.
  * Quem usa: logica/partida.js
  */
 import { ELEMENTOS } from '../dados/elementos.js';
@@ -39,10 +39,12 @@ for (const elemento of ELEMENTOS) {
 /**
  * Quantas letras de diferença ainda contam como "o jogador quis escrever esse elemento".
  * Nomes curtos não aceitam erro: "Boro" e "Bromo" são elementos diferentes.
+ * Só nomes muito longos (12 letras ou mais) aceitam 2 letras de diferença; com menos que isso
+ * o nome em inglês de alguns elementos passaria (ex.: "tennessine" a 2 letras de "tenessino").
  */
 export function limiteDeErros(tamanho) {
   if (tamanho < 5) return 0;
-  if (tamanho < 10) return 1;
+  if (tamanho < 12) return 1;
   return 2;
 }
 

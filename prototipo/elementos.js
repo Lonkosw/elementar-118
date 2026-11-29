@@ -32,7 +32,7 @@ const ELEMENTOS = [
   [105,'Db','Dúbnio','mt'],[106,'Sg','Seabórgio','mt'],[107,'Bh','Bóhrio','mt'],[108,'Hs','Hássio','mt'],
   [109,'Mt','Meitnério','dc'],[110,'Ds','Darmstádio','dc'],[111,'Rg','Roentgênio','dc'],[112,'Cn','Copernício','mt'],
   [113,'Nh','Nihônio','dc'],[114,'Fl','Fleróvio','dc'],[115,'Mc','Moscóvio','dc'],[116,'Lv','Livermório','dc'],
-  [117,'Ts','Tenessino','dc'],[118,'Og','Oganessônio','dc'],
+  [117,'Ts','Tenesso','dc'],[118,'Og','Oganessônio','dc'],
 ];
 
 // Posição (linha, coluna) de cada elemento na grade 18 x 10.
