@@ -154,3 +154,44 @@ export async function listarPartidas() {
     tempoDescontado: p.tempo_descontado ?? 0,
   }));
 }
+
+// ===== 4. CONQUISTAS NA NUVEM =====
+
+/** Envia { idDaConquista: dataIso } para o servidor. Repetidas são ignoradas. 'sem-login' para convidado. */
+export async function enviarConquistas(mapa) {
+  if (!supabase) return 'sem-login';
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) return 'sem-login';
+  const linhas = Object.entries(mapa).map(([id, quando]) => ({ conquista_id: id, desbloqueada_em: quando }));
+  if (linhas.length === 0) return 'enviada';
+  const { error } = await supabase
+    .from('conquistas')
+    .upsert(linhas, { onConflict: 'user_id,conquista_id', ignoreDuplicates: true });
+  if (error) throw new Error(error.message);
+  return 'enviada';
+}
+
+/** Conquistas do jogador logado, no mesmo formato do localStorage: { idDaConquista: dataIso }. */
+export async function listarConquistas() {
+  const { data, error } = await supabase.from('conquistas').select('conquista_id, desbloqueada_em');
+  if (error) throw new Error(traduzirErro(error));
+  return Object.fromEntries(data.map((c) => [c.conquista_id, c.desbloqueada_em]));
+}
+
+// ===== 5. RANKING PÚBLICO =====
+
+/** Top 10 de cada dificuldade de TODOS os jogadores. Não precisa de login. */
+export async function listarRankingPublico() {
+  if (!supabase) return [];
+  const { data, error } = await supabase.from('ranking_publico').select('*');
+  if (error) throw new Error(traduzirErro(error));
+  return data.map((p) => ({
+    id: p.id_local,
+    jogador: p.jogador,
+    acertos: p.acertos,
+    tempoUsado: p.tempo_usado,
+    dificuldade: p.dificuldade,
+    venceu: p.venceu,
+    data: p.jogada_em,
+  }));
+}

@@ -19,6 +19,7 @@ import {
   carregarConquistas, salvarConquistas, carregarResultados, salvarResultado,
 } from '../armazenamento/armazenamento.js';
 import { sincronizarPartida } from '../servidor/sincronizacao.js';
+import { enviarConquistas } from '../servidor/api.js';
 import { useCronometro } from './useCronometro.js';
 
 // ===== 1. REDUCER: traduz cada ação da tela numa função da lógica =====
@@ -50,7 +51,12 @@ export function usePartida({ jogador, dificuldade }) {
 
   // UC12 · guarda as conquistas assim que são desbloqueadas
   useEffect(() => {
-    if (partida.conquistasNovas.length > 0) salvarConquistas(partida.conquistasNovas);
+    if (partida.conquistasNovas.length > 0) {
+      salvarConquistas(partida.conquistasNovas);
+      // Logado: manda também para o servidor (falha de rede é recuperada ao abrir a tela de conquistas).
+      const agora = new Date().toISOString();
+      enviarConquistas(Object.fromEntries(partida.conquistasNovas.map((id) => [id, agora]))).catch(() => {});
+    }
   }, [partida.conquistasNovas]);
 
   // UC13 · ao encerrar, confere o recorde e salva o resultado no ranking

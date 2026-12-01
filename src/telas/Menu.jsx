@@ -8,10 +8,11 @@
  *
  * Props: aoIniciar, aoRanking, aoConquistas, servidor, usuario, aoConta, aoPerfil
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ELEMENTOS, TOTAL_ELEMENTOS } from '../dados/elementos.js';
 import { buscarDificuldade } from '../dados/dificuldades.js';
-import { melhorResultado } from '../logica/ranking.js';
+import { melhorResultado, mesclarResultados, compararResultados } from '../logica/ranking.js';
+import { listarPartidas, listarRankingPublico } from '../servidor/api.js';
 import { formatarTempo } from '../logica/placar.js';
 import { carregarResultados, carregarJogador } from '../armazenamento/armazenamento.js';
 import Logo from '../componentes/Logo.jsx';
@@ -34,14 +35,25 @@ function Atalho({ icone: Icone, nome, apoio, ...resto }) {
   );
 }
 
+/** Linha "Recorde global": o melhor resultado de todos, para instigar a superá-lo. */
+function RecordeGlobal({ global }) {
+  if (!global) return null;
+  return (
+    <span className="recorde-global">
+      <b>Recorde global</b> · {global.jogador} fez {global.acertos}/{TOTAL_ELEMENTOS} no {buscarDificuldade(global.dificuldade).nome} em {formatarTempo(global.tempoUsado)}. Consegue superar?
+    </span>
+  );
+}
+
 /** Cartão "Seu recorde" (ou o convite, para quem ainda não jogou). */
-function Recorde({ usuario, recorde }) {
+function Recorde({ usuario, recorde, global }) {
   const saudacao = usuario ? `Olá, ${usuario}` : null;
   if (!recorde) {
     return (
       <div className="recorde-card vazio">
         {saudacao && <span className="recorde-ola">{saudacao}</span>}
         <span className="recorde-convite">Ainda sem recorde. Que tal ser o primeiro?</span>
+        <RecordeGlobal global={global} />
       </div>
     );
   }
@@ -57,6 +69,7 @@ function Recorde({ usuario, recorde }) {
         {buscarDificuldade(recorde.dificuldade).nome} · {formatarTempo(recorde.tempoUsado)}
         {recorde.venceu ? ' · tabela completa' : ''}
       </span>
+      <RecordeGlobal global={global} />
     </div>
   );
 }
@@ -65,9 +78,37 @@ const NOMES = ELEMENTOS.map((e) => e.nome);
 
 export default function Menu({ aoIniciar, aoRanking, aoConquistas, servidor = false, usuario = null, aoConta, aoPerfil }) {
   const [mostrandoInstrucoes, setMostrandoInstrucoes] = useState(false);
+  const [daNuvem, setDaNuvem] = useState([]);
+  // Logado: o recorde também considera as partidas da conta que foram jogadas em outros navegadores.
+  useEffect(() => {
+    if (!usuario) {
+      setDaNuvem([]);
+      return undefined;
+    }
+    let vivo = true;
+    listarPartidas().then((lista) => vivo && setDaNuvem(lista)).catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, [usuario]);
+  // Recorde global: vale para visitante também (o ranking público não exige login).
+  const [publico, setPublico] = useState([]);
+  useEffect(() => {
+    let vivo = true;
+    listarRankingPublico().then((lista) => vivo && setPublico(lista)).catch(() => {});
+    return () => {
+      vivo = false;
+    };
+  }, []);
+  const recordeGlobal = useMemo(
+    () => [...mesclarResultados(publico, mesclarResultados(carregarResultados(), daNuvem))]
+      .filter((r) => r.acertos > 0)
+      .sort(compararResultados)[0] ?? null,
+    [publico, daNuvem],
+  );
   const recorde = useMemo(
-    () => melhorResultado(carregarResultados(), usuario ?? carregarJogador()),
-    [usuario],
+    () => melhorResultado(mesclarResultados(carregarResultados(), daNuvem), usuario ?? carregarJogador()),
+    [usuario, daNuvem],
   );
 
   // O brilho de fundo segue o mouse (só com mouse; no toque ele fica parado)
@@ -87,7 +128,7 @@ export default function Menu({ aoIniciar, aoRanking, aoConquistas, servidor = fa
           <p className="slogan">
             Quantos dos <b>118 elementos</b> você lembra<br />antes do tempo acabar?
           </p>
-          <Recorde usuario={usuario} recorde={recorde} />
+          <Recorde usuario={usuario} recorde={recorde} global={recordeGlobal} />
           <Botao variante="primario" icone={IconePlay} className="cta" onClick={aoIniciar}>Iniciar jogo</Botao>
           <div className="atalhos">
             <Atalho icone={IconeRanking} nome="Ranking" apoio="Os 10 melhores" onClick={aoRanking} />

@@ -70,6 +70,8 @@
 .recorde-card.vazio { align-items: center; text-align: center; }
 .recorde-ola { font-size: 15px; font-weight: 500; color: var(--texto); }
 .recorde-convite { font-size: 14px; color: var(--suave); }
+.recorde-global { font-size: 12px; color: var(--suave); border-top: 1px solid rgba(128, 128, 128, 0.22); padding-top: 6px; }
+.recorde-global b { color: var(--neon); font-weight: 600; }
 
 /* ===== Botão principal ===== */
 .menu-hero > .botao.cta {

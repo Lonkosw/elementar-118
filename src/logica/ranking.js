@@ -57,3 +57,16 @@ export function melhorResultado(resultados, jogador) {
 export function adicionarResultado(resultados, novo) {
   return [...resultados, novo];
 }
+
+// ===== 5. JUNTAR NAVEGADOR + NUVEM =====
+
+/**
+ * Junta os resultados guardados no navegador com os que vieram do servidor.
+ * Cada partida tem um id único (o mesmo no navegador e no servidor), então não duplica.
+ * Funciona mesmo que "nuvem" venha vazia ou undefined.
+ */
+export function mesclarResultados(locais, nuvem = []) {
+  const porId = new Map();
+  for (const r of [...locais, ...nuvem]) porId.set(r.id, r);
+  return [...porId.values()];
+}

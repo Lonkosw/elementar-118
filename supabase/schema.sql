@@ -56,3 +56,47 @@ create policy "gravar as proprias partidas"
   on public.partidas for insert
   to authenticated
   with check (auth.uid() = user_id);
+
+-- ===== 3. CONQUISTAS =====
+-- Uma linha por conquista desbloqueada pelo jogador logado (assim aparecem em qualquer navegador).
+create table if not exists public.conquistas (
+  user_id         uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  conquista_id    text not null,
+  desbloqueada_em timestamptz not null default now(),
+  primary key (user_id, conquista_id)
+);
+
+revoke all on public.conquistas from anon, authenticated;
+grant select, insert on public.conquistas to authenticated;
+grant all on public.conquistas to service_role;
+
+alter table public.conquistas enable row level security;
+
+drop policy if exists "ler as proprias conquistas" on public.conquistas;
+create policy "ler as proprias conquistas"
+  on public.conquistas for select to authenticated
+  using (auth.uid() = user_id);
+
+drop policy if exists "gravar as proprias conquistas" on public.conquistas;
+create policy "gravar as proprias conquistas"
+  on public.conquistas for insert to authenticated
+  with check (auth.uid() = user_id);
+
+-- ===== 4. RANKING PÚBLICO (visitantes também veem) =====
+-- A view roda com as permissões do dono (ignora a RLS de "partidas") e expõe SÓ o necessário:
+-- nome digitado, acertos, tempo e data, apenas o top 10 de cada dificuldade.
+-- Não mostra user_id, elementos nem erros.
+create or replace view public.ranking_publico as
+select id_local, jogador, dificuldade, venceu, acertos, tempo_usado, jogada_em
+from (
+  select p.*,
+         row_number() over (
+           partition by dificuldade
+           order by acertos desc, tempo_usado asc, jogada_em asc
+         ) as posicao
+  from public.partidas p
+) t
+where posicao <= 10;
+
+revoke all on public.ranking_publico from anon, authenticated;
+grant select on public.ranking_publico to anon, authenticated;

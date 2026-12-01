@@ -97,9 +97,9 @@ export default function App() {
           />
         )}
         {tela === 'ranking' && (
-          <Ranking aoJogar={() => setEscolhendoPartida(true)} aoMenu={irParaMenu} />
+          <Ranking aoJogar={() => setEscolhendoPartida(true)} aoMenu={irParaMenu} usuario={usuario} />
         )}
-        {tela === 'conquistas' && <Conquistas aoMenu={irParaMenu} />}
+        {tela === 'conquistas' && <Conquistas aoMenu={irParaMenu} usuario={usuario} />}
         {tela === 'perfil' && usuario && (
           <Perfil
             usuario={usuario}

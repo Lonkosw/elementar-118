@@ -4,11 +4,12 @@
  * Top 10 por dificuldade, com abas Fácil, Normal e Difícil.
  * Ordem: mais acertos; no empate, menor tempo. A última partida aparece destacada.
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { TOTAL_ELEMENTOS } from '../dados/elementos.js';
 import { DIFICULDADES, DIFICULDADE_PADRAO } from '../dados/dificuldades.js';
 import { formatarTempo } from '../logica/placar.js';
-import { topPorDificuldade } from '../logica/ranking.js';
+import { topPorDificuldade, mesclarResultados } from '../logica/ranking.js';
+import { listarPartidas, listarRankingPublico } from '../servidor/api.js';
 import { carregarResultados, carregarUltimaPartida } from '../armazenamento/armazenamento.js';
 import Botao from '../componentes/Botao.jsx';
 import { IconePlay, IconeCasa } from '../componentes/Icones.jsx';
@@ -19,9 +20,24 @@ function formatarData(iso) {
   return new Date(iso).toLocaleDateString('pt-BR');
 }
 
-export default function Ranking({ aoJogar, aoMenu }) {
-  const [resultados] = useState(carregarResultados);
+export default function Ranking({ aoJogar, aoMenu, usuario = null }) {
+  const [locais] = useState(carregarResultados);
   const [ultimaPartida] = useState(carregarUltimaPartida);
+  const [daNuvem, setDaNuvem] = useState([]);
+  const [falhouNuvem, setFalhouNuvem] = useState(false);
+  const resultados = mesclarResultados(locais, daNuvem);
+
+  // Busca o ranking público (vale para visitante também) e, se logado, as partidas da própria conta.
+  useEffect(() => {
+    let vivo = true;
+    setFalhouNuvem(false);
+    Promise.all([listarRankingPublico(), usuario ? listarPartidas() : []])
+      .then(([publico, minhas]) => vivo && setDaNuvem(mesclarResultados(publico, minhas)))
+      .catch(() => vivo && setFalhouNuvem(true));
+    return () => {
+      vivo = false;
+    };
+  }, [usuario]);
 
   // Abre direto na dificuldade da última partida jogada
   const dificuldadeInicial = resultados.find((r) => r.id === ultimaPartida)?.dificuldade ?? DIFICULDADE_PADRAO;
@@ -76,6 +92,7 @@ export default function Ranking({ aoJogar, aoMenu }) {
           </table>
         )}
 
+        {falhouNuvem && <p className="nota">Não foi possível buscar o ranking online. Mostrando só as partidas deste navegador.</p>}
         <p className="nota">Ordenado por acertos. No empate, vence quem terminou mais rápido.</p>
         <div className="acoes">
           <Botao variante="primario" icone={IconePlay} onClick={aoJogar}>Jogar</Botao>
