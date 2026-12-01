@@ -27,8 +27,11 @@ import { IconePausa, IconeBandeira } from '../componentes/Icones.jsx';
 import Pausa from './Pausa.jsx';
 import './Jogo.css';
 
-export default function Jogo({ config, aoJogarNovamente, aoRanking, aoMenu }) {
-  const jogo = usePartida(config);
+export default function Jogo({
+  config, usuario = null, partidasDaConta = [], conquistasDaConta = {}, aoSincronizar,
+  aoJogarNovamente, aoRanking, aoMenu,
+}) {
+  const jogo = usePartida({ ...config, usuario, partidasDaConta, conquistasDaConta, aoSincronizar });
   const { partida } = jogo;
   const [confirmandoDesistencia, setConfirmandoDesistencia] = useState(false);
 

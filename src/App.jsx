@@ -10,6 +10,7 @@
 import { useEffect, useState } from 'react';
 import { useTema } from './hooks/useTema.js';
 import { useConta } from './hooks/useConta.js';
+import { useDadosDaConta } from './hooks/useDadosDaConta.js';
 import { useSomLigado } from './hooks/useSom.js';
 import { som } from './audio/som.js';
 import { sair } from './servidor/api.js';
@@ -31,6 +32,7 @@ export default function App() {
   const [escolhendoPartida, setEscolhendoPartida] = useState(false);
   const [entrandoNaConta, setEntrandoNaConta] = useState(false);
   const { usuario, servidor, definirUsuario } = useConta();
+  const dados = useDadosDaConta(usuario, servidor);
   const somLigado = useSomLigado();
 
   // Libera o áudio no primeiro toque ou tecla (regra dos navegadores) e liga cliques e a tecla M
@@ -83,6 +85,8 @@ export default function App() {
             aoConquistas={() => setTela('conquistas')}
             servidor={servidor}
             usuario={usuario}
+            publico={dados.publico}
+            partidas={dados.partidas}
             aoConta={() => setEntrandoNaConta(true)}
             aoPerfil={() => setTela('perfil')}
           />
@@ -91,15 +95,25 @@ export default function App() {
           <Jogo
             key={chavePartida}
             config={config}
+            partidasDaConta={dados.partidas}
+            conquistasDaConta={dados.conquistas}
+            usuario={usuario}
+            aoSincronizar={dados.recarregar}
             aoJogarNovamente={jogarNovamente}
             aoRanking={irParaRanking}
             aoMenu={irParaMenu}
           />
         )}
         {tela === 'ranking' && (
-          <Ranking aoJogar={() => setEscolhendoPartida(true)} aoMenu={irParaMenu} usuario={usuario} />
+          <Ranking
+            aoJogar={() => setEscolhendoPartida(true)}
+            aoMenu={irParaMenu}
+            publico={dados.publico}
+            partidas={dados.partidas}
+            falhou={dados.falhou}
+          />
         )}
-        {tela === 'conquistas' && <Conquistas aoMenu={irParaMenu} usuario={usuario} />}
+        {tela === 'conquistas' && <Conquistas aoMenu={irParaMenu} usuario={usuario} conquistas={dados.conquistas} />}
         {tela === 'perfil' && usuario && (
           <Perfil
             usuario={usuario}

@@ -15,9 +15,7 @@ import {
   partidaEncerrada, montarResultado,
 } from '../logica/partida.js';
 import { ehNovoRecorde } from '../logica/ranking.js';
-import {
-  carregarConquistas, salvarConquistas, carregarResultados, salvarResultado,
-} from '../armazenamento/armazenamento.js';
+import { salvarConquistas, salvarResultado } from '../armazenamento/armazenamento.js';
 import { sincronizarPartida } from '../servidor/sincronizacao.js';
 import { enviarConquistas } from '../servidor/api.js';
 import { useCronometro } from './useCronometro.js';
@@ -35,12 +33,18 @@ function reduzir(partida, acao) {
 }
 
 // ===== 2. O HOOK =====
-export function usePartida({ jogador, dificuldade }) {
+/**
+ * "partidasDaConta" e "conquistasDaConta" vêm do banco (só existem para quem está logado).
+ * "aoSincronizar" é chamado depois do envio ao servidor, para as telas buscarem os dados novos.
+ */
+export function usePartida({
+  jogador, dificuldade, usuario = null, partidasDaConta = [], conquistasDaConta = {}, aoSincronizar,
+}) {
   const [partida, enviar] = useReducer(reduzir, null, () =>
     criarPartida({
       jogador,
       dificuldade,
-      conquistasJaDesbloqueadas: Object.keys(carregarConquistas()),
+      conquistasJaDesbloqueadas: Object.keys(conquistasDaConta),
     }),
   );
   const [novoRecorde, setNovoRecorde] = useState(false);
@@ -55,7 +59,9 @@ export function usePartida({ jogador, dificuldade }) {
       salvarConquistas(partida.conquistasNovas);
       // Logado: manda também para o servidor (falha de rede é recuperada ao abrir a tela de conquistas).
       const agora = new Date().toISOString();
-      enviarConquistas(Object.fromEntries(partida.conquistasNovas.map((id) => [id, agora]))).catch(() => {});
+      enviarConquistas(Object.fromEntries(partida.conquistasNovas.map((id) => [id, agora])))
+        .then(() => aoSincronizar?.())
+        .catch(() => {});
     }
   }, [partida.conquistasNovas]);
 
@@ -64,10 +70,11 @@ export function usePartida({ jogador, dificuldade }) {
     if (!partidaEncerrada(partida) || resultadoSalvoDe.current === partida.id) return;
     resultadoSalvoDe.current = partida.id;
     const resultado = montarResultado(partida);
-    setNovoRecorde(ehNovoRecorde(carregarResultados(), resultado)); // antes de salvar!
+    // "Novo recorde" só faz sentido com conta: visitante não tem histórico no banco para comparar.
+    setNovoRecorde(Boolean(usuario) && ehNovoRecorde(partidasDaConta, resultado)); // antes de salvar!
     salvarResultado(resultado);
     // Logado: envia também para o servidor. Falha de rede não pode atrapalhar o jogo.
-    sincronizarPartida(resultado).catch(() => {});
+    sincronizarPartida(resultado).then(() => aoSincronizar?.()).catch(() => {});
   }, [partida]);
 
   return {

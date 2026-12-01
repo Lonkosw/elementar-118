@@ -1,6 +1,7 @@
 // Tela de entrada: recorde, convite, tabela viva, fundo animado e brilho que segue o mouse.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import Menu from '../src/telas/Menu.jsx';
 import { abrirJogo, botao } from './ajudantes.jsx';
 import { melhorResultado } from '../src/logica/ranking.js';
 import { ACESAS_NO_COMPUTADOR, ACESAS_NO_CELULAR, INTERVALO_MS, DURACAO_MS } from '../src/componentes/MiniTabela.jsx';
@@ -9,10 +10,9 @@ const resultado = (extra = {}) => ({
   id: String(Math.random()), jogador: 'Ana', acertos: 30, tempoUsado: 400, dificuldade: 'normal', venceu: false,
   data: '2026-11-20T10:00:00.000Z', ...extra,
 });
-const guardar = (lista, jogador = 'Ana') => {
-  localStorage.setItem('elementar118:ranking', JSON.stringify(lista));
-  localStorage.setItem('elementar118:jogador', JSON.stringify(jogador));
-};
+const menu = (props = {}) => render(
+  <Menu aoIniciar={() => {}} aoRanking={() => {}} aoConquistas={() => {}} servidor {...props} />,
+);
 
 beforeEach(() => localStorage.clear());
 afterEach(() => vi.useRealTimers());
@@ -40,37 +40,52 @@ describe('melhorResultado (recorde da tela de entrada)', () => {
   });
 });
 
-describe('Tela de entrada · recorde e convite', () => {
-  it('quem ainda não jogou recebe um convite em vez do recorde', () => {
-    abrirJogo();
+describe('Tela de entrada · recorde pessoal e global (dados do banco)', () => {
+  it('visitante sem ninguém no ranking recebe um convite', () => {
+    menu();
     expect(screen.getByText(/Ainda sem recorde/)).toBeInTheDocument();
-    expect(screen.queryByText('Seu recorde')).not.toBeInTheDocument();
+    expect(screen.queryByText(/seu recorde/i)).not.toBeInTheDocument();
   });
 
-  it('quem já jogou vê o seu recorde, o nível e o tempo', () => {
-    guardar([resultado({ acertos: 47, tempoUsado: 513, dificuldade: 'dificil' })]);
-    abrirJogo();
-    expect(screen.getByText('Seu recorde')).toBeInTheDocument();
+  it('visitante vê só o recorde global, nunca "Seu recorde" (mesmo com dados no localStorage)', () => {
+    localStorage.setItem('elementar118:ranking', JSON.stringify([resultado({ acertos: 99 })]));
+    localStorage.setItem('elementar118:jogador', JSON.stringify('Ana'));
+    menu({ publico: [resultado({ jogador: 'Bia', acertos: 80, dificuldade: 'dificil', tempoUsado: 513 })] });
+    expect(screen.getByText(/Recorde global/)).toBeInTheDocument();
+    expect(screen.getByText(/Bia fez 80\/118 no Difícil em 08:33/)).toBeInTheDocument();
+    expect(screen.queryByText(/seu recorde/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/99/)).not.toBeInTheDocument();
+  });
+
+  it('logado que ainda não jogou vê o convite e o recorde global', () => {
+    menu({ usuario: 'ana', publico: [resultado({ jogador: 'Bia', acertos: 80 })] });
+    expect(screen.getByText(/Você ainda não tem recorde/)).toBeInTheDocument();
+    expect(screen.getByText(/Recorde global/)).toBeInTheDocument();
+  });
+
+  it('logado que já jogou vê o seu recorde, o nível e o tempo', () => {
+    menu({ usuario: 'ana', partidas: [resultado({ acertos: 47, tempoUsado: 513, dificuldade: 'dificil' })] });
+    expect(screen.getByText(/seu recorde/i)).toBeInTheDocument();
     expect(screen.getByText('47')).toBeInTheDocument();
     expect(screen.getByText(/Difícil · 08:33/)).toBeInTheDocument();
-    expect(screen.queryByText(/Ainda sem recorde/)).not.toBeInTheDocument();
   });
 
   it('a barra do recorde mostra a porcentagem dos 118 elementos', () => {
-    guardar([resultado({ acertos: 59 })]);
-    abrirJogo();
+    menu({ usuario: 'ana', partidas: [resultado({ acertos: 59 })] });
     expect(document.querySelector('.recorde-barra i')).toHaveStyle({ width: '50%' });
   });
 
-  it('o recorde de outro jogador não aparece', () => {
-    guardar([resultado({ jogador: 'Bia', acertos: 100 })], 'Ana');
-    abrirJogo();
-    expect(screen.getByText(/Ainda sem recorde/)).toBeInTheDocument();
+  it('o recorde global é o melhor de todos: mais acertos e, no empate, menor tempo', () => {
+    menu({ publico: [
+      resultado({ jogador: 'Bia', acertos: 80, tempoUsado: 700 }),
+      resultado({ jogador: 'Caio', acertos: 80, tempoUsado: 600 }),
+      resultado({ jogador: 'Dani', acertos: 70, tempoUsado: 100 }),
+    ] });
+    expect(screen.getByText(/Caio fez 80\/118/)).toBeInTheDocument();
   });
 
   it('tabela completa aparece no recorde de quem venceu', () => {
-    guardar([resultado({ acertos: 118, venceu: true })]);
-    abrirJogo();
+    menu({ usuario: 'ana', partidas: [resultado({ acertos: 118, venceu: true })] });
     expect(screen.getByText(/tabela completa/)).toBeInTheDocument();
   });
 });

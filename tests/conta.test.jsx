@@ -16,7 +16,7 @@ vi.mock('jspdf', async (importOriginal) => {
 
 // Servidor de mentira: guarda quem está logado e avisa quem estiver ouvindo.
 const { servidor } = vi.hoisted(() => ({
-  servidor: { ativo: true, usuario: null, ouvintes: [], partidas: [], falharListagem: false, senhaCerta: '123456', enviadas: [], semEvento: false },
+  servidor: { ativo: true, usuario: null, ouvintes: [], partidas: [], publico: [], conquistas: {}, falharListagem: false, senhaCerta: '123456', enviadas: [], semEvento: false },
 }));
 vi.mock('../src/servidor/api.js', async (importOriginal) => {
   const original = await importOriginal();
@@ -48,6 +48,8 @@ vi.mock('../src/servidor/api.js', async (importOriginal) => {
       servidor.enviadas.push(resultado);
       return 'enviada';
     },
+    listarRankingPublico: async () => servidor.publico,
+    listarConquistas: async () => servidor.conquistas,
     listarPartidas: async () => {
       if (servidor.falharListagem) throw new Error('Sem conexão com o servidor. Confira sua internet.');
       return servidor.partidas;
@@ -64,7 +66,7 @@ const abrir = () => act(async () => { render(<App />); });
 
 beforeEach(() => {
   localStorage.clear();
-  Object.assign(servidor, { ativo: true, usuario: null, ouvintes: [], partidas: [], falharListagem: false, enviadas: [], semEvento: false });
+  Object.assign(servidor, { ativo: true, usuario: null, ouvintes: [], partidas: [], publico: [], conquistas: {}, falharListagem: false, enviadas: [], semEvento: false });
   salvarPdf.mockClear();
 });
 
@@ -284,16 +286,49 @@ describe('Tela de entrada com o jogador logado', () => {
     expect(await screen.findByText(/Olá, ana/)).toBeInTheDocument();
   });
 
-  it('o recorde mostrado é o do usuário da conta, não o do último nome digitado', async () => {
+  it('o recorde mostrado é o das partidas da conta, mesmo com outro nome no localStorage', async () => {
     localStorage.setItem('elementar118:jogador', JSON.stringify('Bia'));
     localStorage.setItem('elementar118:ranking', JSON.stringify([
       { id: '1', jogador: 'Bia', acertos: 90, tempoUsado: 300, dificuldade: 'normal', venceu: false, data: '2026-11-20T10:00:00.000Z' },
-      { id: '2', jogador: 'ana', acertos: 12, tempoUsado: 100, dificuldade: 'facil', venceu: false, data: '2026-11-21T10:00:00.000Z' },
     ]));
+    servidor.partidas = [partida('2', { jogador: 'ana', acertos: 12, dificuldade: 'facil' })];
     servidor.usuario = 'ana';
     await abrir();
     expect(await screen.findByText('12')).toBeInTheDocument();
     expect(screen.queryByText('90')).not.toBeInTheDocument();
   });
+
+  it('visitante vê o recorde global do banco, e não "Seu recorde"', async () => {
+    servidor.publico = [partida('9', { jogador: 'bia', acertos: 80, dificuldade: 'dificil', tempoUsado: 513 })];
+    await abrir();
+    expect(await screen.findByText(/bia fez 80\/118 no Difícil em 08:33/)).toBeInTheDocument();
+    expect(screen.queryByText(/seu recorde/i)).not.toBeInTheDocument();
+  });
+
+  it('as conquistas e o ranking da conta aparecem em qualquer navegador (vêm do banco)', async () => {
+    servidor.usuario = 'ana';
+    servidor.conquistas = { 'primeiro-contato': '2026-11-20T10:00:00.000Z', mestre: '2026-11-21T10:00:00.000Z' };
+    servidor.partidas = [partida('3', { jogador: 'ana', acertos: 21 })];
+    await abrir();
+    fireEvent.click(botao('Conquistas'));
+    expect(await screen.findByText('2 de 9 desbloqueadas')).toBeInTheDocument();
+    fireEvent.click(botao('Menu'));
+    fireEvent.click(botao('Ranking'));
+    expect(await screen.findByText('21')).toBeInTheDocument();
+  });
 });
 
+describe('Sair da conta', () => {
+  it('depois de sair, conquistas e recorde pessoal da conta desaparecem da tela', async () => {
+    servidor.usuario = 'ana';
+    servidor.conquistas = { 'primeiro-contato': '2026-11-20T10:00:00.000Z' };
+    servidor.partidas = [partida('3', { jogador: 'ana', acertos: 21 })];
+    await abrir();
+    expect(await screen.findByText('21')).toBeInTheDocument();
+
+    await act(async () => { servidor.ouvintes.forEach((f) => f(null)); servidor.usuario = null; });
+    expect(screen.queryByText(/seu recorde/i)).not.toBeInTheDocument();
+    fireEvent.click(botao('Conquistas'));
+    expect(screen.getByText('0 de 9 desbloqueadas')).toBeInTheDocument();
+  });
+});

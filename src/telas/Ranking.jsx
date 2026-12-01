@@ -4,13 +4,12 @@
  * Top 10 por dificuldade, com abas Fácil, Normal e Difícil.
  * Ordem: mais acertos; no empate, menor tempo. A última partida aparece destacada.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { TOTAL_ELEMENTOS } from '../dados/elementos.js';
 import { DIFICULDADES, DIFICULDADE_PADRAO } from '../dados/dificuldades.js';
 import { formatarTempo } from '../logica/placar.js';
 import { topPorDificuldade, mesclarResultados } from '../logica/ranking.js';
-import { listarPartidas, listarRankingPublico } from '../servidor/api.js';
-import { carregarResultados, carregarUltimaPartida } from '../armazenamento/armazenamento.js';
+import { carregarUltimaPartida } from '../armazenamento/armazenamento.js';
 import Botao from '../componentes/Botao.jsx';
 import { IconePlay, IconeCasa } from '../componentes/Icones.jsx';
 import './Ranking.css';
@@ -20,24 +19,10 @@ function formatarData(iso) {
   return new Date(iso).toLocaleDateString('pt-BR');
 }
 
-export default function Ranking({ aoJogar, aoMenu, usuario = null }) {
-  const [locais] = useState(carregarResultados);
+export default function Ranking({ aoJogar, aoMenu, publico = [], partidas = [], falhou = false }) {
   const [ultimaPartida] = useState(carregarUltimaPartida);
-  const [daNuvem, setDaNuvem] = useState([]);
-  const [falhouNuvem, setFalhouNuvem] = useState(false);
-  const resultados = mesclarResultados(locais, daNuvem);
-
-  // Busca o ranking público (vale para visitante também) e, se logado, as partidas da própria conta.
-  useEffect(() => {
-    let vivo = true;
-    setFalhouNuvem(false);
-    Promise.all([listarRankingPublico(), usuario ? listarPartidas() : []])
-      .then(([publico, minhas]) => vivo && setDaNuvem(mesclarResultados(publico, minhas)))
-      .catch(() => vivo && setFalhouNuvem(true));
-    return () => {
-      vivo = false;
-    };
-  }, [usuario]);
+  // Só dados do banco: ranking público + partidas da conta (se logado).
+  const resultados = mesclarResultados(publico, partidas);
 
   // Abre direto na dificuldade da última partida jogada
   const dificuldadeInicial = resultados.find((r) => r.id === ultimaPartida)?.dificuldade ?? DIFICULDADE_PADRAO;
@@ -92,7 +77,7 @@ export default function Ranking({ aoJogar, aoMenu, usuario = null }) {
           </table>
         )}
 
-        {falhouNuvem && <p className="nota">Não foi possível buscar o ranking online. Mostrando só as partidas deste navegador.</p>}
+        {falhou && <p className="nota">Não foi possível buscar o ranking online. Tente de novo em instantes.</p>}
         <p className="nota">Ordenado por acertos. No empate, vence quem terminou mais rápido.</p>
         <div className="acoes">
           <Botao variante="primario" icone={IconePlay} onClick={aoJogar}>Jogar</Botao>

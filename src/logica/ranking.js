@@ -70,3 +70,8 @@ export function mesclarResultados(locais, nuvem = []) {
   for (const r of [...locais, ...nuvem]) porId.set(r.id, r);
   return [...porId.values()];
 }
+
+/** O melhor resultado de uma lista (mais acertos; empate: menor tempo), ignorando partidas com 0 acertos. */
+export function melhorDe(resultados) {
+  return [...resultados].filter((r) => r.acertos > 0).sort(compararResultados)[0] ?? null;
+}

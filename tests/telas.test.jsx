@@ -1,6 +1,9 @@
 // Testes de tela: o jogador usando o jogo do começo ao fim, uma história de usuário por vez.
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { act } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
+import Jogo from '../src/telas/Jogo.jsx';
+import Ranking from '../src/telas/Ranking.jsx';
+import Conquistas from '../src/telas/Conquistas.jsx';
 import {
   abrirJogo, botao, iniciarPartida, responder, acertar, tempoNaTela, acertosNaTela, casa,
   screen, fireEvent, within,
@@ -20,6 +23,23 @@ vi.mock('jspdf', async (importOriginal) => {
 const esc = () => fireEvent.keyDown(document, { key: 'Escape' });
 // O nome também aparece no cabeçalho; aqui interessa só a célula do ranking.
 const celula = (nome) => screen.getByRole('cell', { name: nome });
+const partidaDaConta = (extra = {}) => ({
+  id: String(Math.random()), jogador: 'Ana', acertos: 10, tempoUsado: 300, dificuldade: 'normal', venceu: false,
+  data: '2026-11-20T10:00:00.000Z', ...extra,
+});
+// Abre só a tela do jogo, como se o jogador estivesse logado, com o histórico vindo do banco.
+const abrirJogoLogado = (partidasDaConta = []) => render(
+  <Jogo
+    config={{ jogador: 'Ana', dificuldade: 'normal' }}
+    usuario="Ana"
+    partidasDaConta={partidasDaConta}
+    aoJogarNovamente={() => {}} aoRanking={() => {}} aoMenu={() => {}}
+  />,
+);
+const desistir = () => {
+  fireEvent.click(botao('Desistir'));
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Desistir' }));
+};
 const passarSegundos = (n) => act(() => { vi.advanceTimersByTime(n * 1000); });
 
 afterEach(() => {
@@ -270,9 +290,6 @@ describe('UC08 <<extend>> UC04 · Desistir da partida (HU08)', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Desistir' }));
     expect(screen.getByText('Fim de jogo')).toBeInTheDocument();
     expect(screen.getByText(/Você desistiu/)).toBeInTheDocument();
-
-    fireEvent.click(botao('Ranking'));
-    expect(celula('Ana')).toBeInTheDocument();
   });
 });
 
@@ -302,22 +319,28 @@ describe('UC04 <<include>> UC09 · Encerrar partida (HU09)', () => {
     expect(screen.getByText('Tabela completa!')).toBeInTheDocument();
     expect(screen.getByText(/em 01:05/)).toBeInTheDocument();
     expect(screen.getByText('118', { selector: 'b' })).toBeInTheDocument();
-    expect(screen.getByText('Novo recorde!')).toBeInTheDocument();
+    expect(screen.queryByText('Novo recorde!')).not.toBeInTheDocument(); // visitante não tem histórico no banco
     expect(document.querySelectorAll('.casa.faltou')).toHaveLength(0);
   }, 30000); // digita os 118 elementos; em máquina lenta passa dos 5 s padrão
 
-  it('HU09: "Novo recorde!" só aparece quando supera o melhor resultado do jogador', () => {
+  it('HU09: logado vê "Novo recorde!" só quando supera o melhor resultado da conta', () => {
+    const { unmount } = abrirJogoLogado([]);
+    acertar(1, 2, 3, 4, 5);
+    desistir();
+    expect(screen.getByText('Novo recorde!')).toBeInTheDocument();
+    unmount();
+
+    abrirJogoLogado([partidaDaConta({ acertos: 5 })]);
+    acertar(1, 2);
+    desistir();
+    expect(screen.queryByText('Novo recorde!')).not.toBeInTheDocument();
+  });
+
+  it('HU09: visitante nunca vê "Novo recorde!" (não há histórico no banco)', () => {
     abrirJogo();
     iniciarPartida({ nome: 'Ana' });
     acertar(1, 2, 3, 4, 5);
-    fireEvent.click(botao('Desistir'));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Desistir' }));
-    expect(screen.getByText('Novo recorde!')).toBeInTheDocument();
-
-    fireEvent.click(botao('Jogar novamente'));
-    acertar(1, 2);
-    fireEvent.click(botao('Desistir'));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Desistir' }));
+    desistir();
     expect(screen.queryByText('Novo recorde!')).not.toBeInTheDocument();
   });
 });
@@ -326,57 +349,60 @@ describe('UC10 · Consultar ranking (HU10) e UC13 · Salvar resultado (HU13)', (
   function jogarEDesistir(nome, dificuldade, ...elementos) {
     iniciarPartida({ nome, dificuldade });
     acertar(...elementos);
-    fireEvent.click(botao('Desistir'));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Desistir' }));
+    desistir();
   }
 
-  it('HU10: o menu tem o botão "Ranking" e ele mostra a tabela com as colunas pedidas', () => {
+  it('HU10: o menu tem o botão "Ranking"; sem ninguém no ranking aparece uma mensagem', () => {
     abrirJogo();
     fireEvent.click(botao('Ranking'));
-    // sem partidas ainda, aparece uma mensagem no lugar da tabela
     expect(screen.getByText(/Ainda não há partidas/)).toBeInTheDocument();
+  });
 
-    fireEvent.click(botao('Menu'));
-    jogarEDesistir('Ana', undefined, 1, 2, 3);
-    fireEvent.click(botao('Ranking'));
+  it('HU10: a tabela tem as colunas pedidas e mostra os dados do banco', () => {
+    render(<Ranking aoJogar={() => {}} aoMenu={() => {}} publico={[partidaDaConta({ jogador: 'Ana', acertos: 3 })]} />);
     for (const coluna of ['#', 'Jogador', 'Acertos', 'Tempo', 'Data']) {
       expect(screen.getByRole('columnheader', { name: coluna })).toBeInTheDocument();
     }
-    const linha = celula('Ana').closest('tr');
-    expect(linha).toHaveTextContent('3/118');
+    expect(celula('Ana').closest('tr')).toHaveTextContent('3/118');
+  });
+
+  it('HU10: visitante vê o ranking público e não o que está no localStorage', () => {
+    localStorage.setItem('elementar118:ranking', JSON.stringify([partidaDaConta({ jogador: 'Local', acertos: 99 })]));
+    render(<Ranking aoJogar={() => {}} aoMenu={() => {}} publico={[partidaDaConta({ jogador: 'Bia', acertos: 8 })]} />);
+    expect(celula('Bia')).toBeInTheDocument();
+    expect(screen.queryByRole('cell', { name: 'Local' })).not.toBeInTheDocument();
+  });
+
+  it('HU10: ranking público e partidas da conta se juntam sem duplicar', () => {
+    const minha = partidaDaConta({ id: 'x1', jogador: 'Ana', acertos: 20 });
+    render(<Ranking aoJogar={() => {}} aoMenu={() => {}} publico={[minha, partidaDaConta({ jogador: 'Bia', acertos: 30 })]} partidas={[minha]} />);
+    expect(screen.getAllByRole('row').slice(1)).toHaveLength(2);
   });
 
   it('HU10: abas Fácil, Normal e Difícil separam os resultados', () => {
-    abrirJogo();
-    iniciarPartida({ nome: 'Ana', dificuldade: 'Fácil' });
-    acertar(1);
-    fireEvent.click(botao('Desistir'));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Desistir' }));
-    fireEvent.click(botao('Ranking'));
-
-    expect(screen.getByRole('tab', { name: 'Fácil' })).toHaveAttribute('aria-selected', 'true');
+    render(<Ranking aoJogar={() => {}} aoMenu={() => {}} publico={[partidaDaConta({ jogador: 'Ana', dificuldade: 'facil' })]} />);
+    fireEvent.click(screen.getByRole('tab', { name: 'Fácil' }));
     expect(celula('Ana')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: 'Difícil' }));
     expect(screen.queryByRole('cell', { name: 'Ana' })).not.toBeInTheDocument();
   });
 
   it('HU10: mais acertos primeiro e a última partida aparece destacada', () => {
-    abrirJogo();
-    iniciarPartida({ nome: 'Bia', dificuldade: 'Normal' });
-    acertar(1, 2, 3, 4, 5, 6);
-    fireEvent.click(botao('Desistir'));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Desistir' }));
-    fireEvent.click(botao('Jogar novamente'));
-    acertar(1, 2);
-    fireEvent.click(botao('Desistir'));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Desistir' }));
-    fireEvent.click(botao('Ranking'));
-
+    localStorage.setItem('elementar118:ultima', JSON.stringify('b'));
+    render(<Ranking aoJogar={() => {}} aoMenu={() => {}} partidas={[
+      partidaDaConta({ id: 'a', jogador: 'Bia', acertos: 6 }),
+      partidaDaConta({ id: 'b', jogador: 'Bia', acertos: 2 }),
+    ]} />);
     const linhas = screen.getAllByRole('row').slice(1); // sem o cabeçalho
     expect(linhas[0]).toHaveTextContent('6/118');
     expect(linhas[1]).toHaveTextContent('2/118');
-    expect(linhas[1]).toHaveClass('voce'); // a última partida foi a de 2 acertos
+    expect(linhas[1]).toHaveClass('voce');
     expect(linhas[0]).not.toHaveClass('voce');
+  });
+
+  it('HU10: se o servidor falhar, avisa e não quebra a tela', () => {
+    render(<Ranking aoJogar={() => {}} aoMenu={() => {}} falhou />);
+    expect(screen.getByText(/Não foi possível buscar o ranking online/)).toBeInTheDocument();
   });
 
   it('HU13: todo resultado grava nome, acertos, tempo, dificuldade e data no localStorage', () => {
@@ -432,21 +458,39 @@ describe('UC11 · Consultar conquistas e UC12 · Desbloquear conquista (HU11, HU
     expect(screen.getByText('Complete toda a coluna 18')).toBeInTheDocument();
   });
 
-  it('HU12: o desbloqueio aparece na hora, no resultado final e fica salvo', () => {
+  it('HU12: o desbloqueio aparece na hora e no resultado final', () => {
     abrirJogo();
     iniciarPartida();
     responder('Ouro');
     expect(screen.getByText(/Conquista desbloqueada: Primeiro contato/)).toBeInTheDocument();
 
-    fireEvent.click(botao('Desistir'));
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Desistir' }));
+    desistir();
     expect(screen.getByText(/Conquistas desbloqueadas/)).toBeInTheDocument();
     expect(screen.getByText(/🏆 Primeiro contato/)).toBeInTheDocument();
+  });
 
-    expect(JSON.parse(localStorage.getItem('elementar118:conquistas'))).toHaveProperty('primeiro-contato');
-    fireEvent.click(botao('Menu'));
-    fireEvent.click(botao('Conquistas'));
+  it('HU11: logado vê as conquistas que estão no banco', () => {
+    render(<Conquistas aoMenu={() => {}} usuario="ana" conquistas={{ 'primeiro-contato': '2026-11-20T10:00:00.000Z' }} />);
     expect(screen.getByText('1 de 9 desbloqueadas')).toBeInTheDocument();
+  });
+
+  it('HU11: visitante vê tudo bloqueado, mesmo com conquistas no localStorage, e é convidado a entrar', () => {
+    localStorage.setItem('elementar118:conquistas', JSON.stringify({ 'primeiro-contato': '2026-11-20T10:00:00.000Z' }));
+    render(<Conquistas aoMenu={() => {}} />);
+    expect(screen.getByText('0 de 9 desbloqueadas')).toBeInTheDocument();
+    expect(screen.getByText(/Entre na sua conta para salvar suas conquistas/)).toBeInTheDocument();
+  });
+
+  it('HU12: conquista já salva na conta não é desbloqueada de novo na partida', () => {
+    render(
+      <Jogo
+        config={{ jogador: 'Ana', dificuldade: 'normal' }} usuario="Ana"
+        conquistasDaConta={{ 'primeiro-contato': '2026-11-20T10:00:00.000Z' }}
+        aoJogarNovamente={() => {}} aoRanking={() => {}} aoMenu={() => {}}
+      />,
+    );
+    responder('Ouro');
+    expect(screen.queryByText(/Conquista desbloqueada: Primeiro contato/)).not.toBeInTheDocument();
   });
 });
 
