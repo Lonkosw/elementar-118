@@ -4,8 +4,8 @@
  * Ele faz três coisas:
  *  1. guarda o estado da partida e expõe as ações (responder, pausar, desistir...);
  *  2. roda o cronômetro enquanto a partida está em andamento;
- *  3. salva no localStorage as conquistas (UC12) e o resultado final (UC13),
- *     e, se o jogador estiver logado, envia o resultado ao servidor.
+ *  3. se o jogador estiver logado, salva as conquistas (UC12) e o resultado final (UC13) e envia
+ *     tudo ao servidor. Visitante joga sem salvar nada e sem conquistas.
  *
  * Quem usa: telas/Jogo.jsx
  */
@@ -45,6 +45,7 @@ export function usePartida({
       jogador,
       dificuldade,
       conquistasJaDesbloqueadas: Object.keys(conquistasDaConta),
+      conquistasAtivas: Boolean(usuario), // visitante: sem conquistas
     }),
   );
   const [novoRecorde, setNovoRecorde] = useState(false);
@@ -55,7 +56,7 @@ export function usePartida({
 
   // UC12 · guarda as conquistas assim que são desbloqueadas
   useEffect(() => {
-    if (partida.conquistasNovas.length > 0) {
+    if (usuario && partida.conquistasNovas.length > 0) {
       salvarConquistas(partida.conquistasNovas);
       // Logado: manda também para o servidor (falha de rede é recuperada ao abrir a tela de conquistas).
       const agora = new Date().toISOString();
@@ -72,7 +73,7 @@ export function usePartida({
     const resultado = montarResultado(partida);
     // "Novo recorde" só faz sentido com conta: visitante não tem histórico no banco para comparar.
     setNovoRecorde(Boolean(usuario) && ehNovoRecorde(partidasDaConta, resultado)); // antes de salvar!
-    salvarResultado(resultado);
+    if (usuario) salvarResultado(resultado); // visitante: nada fica salvo, nem no navegador
     // Logado: envia também para o servidor. Falha de rede não pode atrapalhar o jogo.
     sincronizarPartida(resultado).then(() => aoSincronizar?.()).catch(() => {});
   }, [partida]);

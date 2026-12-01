@@ -49,7 +49,7 @@ export default function App() {
   const irParaRanking = () => setTela('ranking');
 
   function comecarPartida(novaConfig) {
-    salvarJogador(novaConfig.jogador);
+    if (usuario) salvarJogador(novaConfig.jogador); // visitante: nada fica salvo
     setConfig(novaConfig);
     setChavePartida((n) => n + 1);
     setEscolhendoPartida(false);

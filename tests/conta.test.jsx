@@ -216,10 +216,12 @@ describe('Partidas enviadas ao servidor', () => {
     expect(servidor.enviadas[0].erros).toHaveLength(1);
   });
 
-  it('convidado: a partida fica só no navegador e nada vai para o servidor', async () => {
+  it('convidado: nada é salvo, nem no servidor nem no navegador', async () => {
     await jogarEDesistir();
     expect(servidor.enviadas).toEqual([]);
-    expect(JSON.parse(localStorage.getItem('elementar118:ranking'))).toHaveLength(1);
+    for (const chave of ['ranking', 'ultima', 'conquistas', 'jogador', 'pendentes']) {
+      expect(localStorage.getItem(`elementar118:${chave}`)).toBeNull();
+    }
   });
 });
 

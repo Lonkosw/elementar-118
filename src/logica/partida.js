@@ -21,6 +21,7 @@
  *   errosDetalhe     [{ texto, tipo, desconto, segundos }]  todo erro (desconto 0 no Fácil), para o relatório
  *   resposta         resultado da última resposta (para as mensagens da tela)
  *   conquistasJaDesbloqueadas  conquistas que o jogador já tinha antes da partida
+ *   conquistasAtivas  false para visitante: a partida não desbloqueia conquistas
  *   conquistasNovas  conquistas desbloqueadas nesta partida
  */
 import { TOTAL_ELEMENTOS } from '../dados/elementos.js';
@@ -36,6 +37,7 @@ export function criarPartida({
   jogador,
   dificuldade = DIFICULDADE_PADRAO,
   conquistasJaDesbloqueadas = [],
+  conquistasAtivas = true, // visitante joga sem conquistas
 }) {
   const nivelEscolhido = buscarDificuldade(dificuldade);
   return {
@@ -54,6 +56,7 @@ export function criarPartida({
     errosDetalhe: [],
     resposta: null,
     conquistasJaDesbloqueadas,
+    conquistasAtivas,
     conquistasNovas: [],
   };
 }
@@ -122,7 +125,7 @@ export function responder(partida, texto) {
 
 /** Soma as conquistas novas ao estado (e à mensagem da última resposta, se pedido). */
 function registrarConquistas(partida, naResposta) {
-  const novas = verificarConquistas(partida);
+  const novas = partida.conquistasAtivas === false ? [] : verificarConquistas(partida);
   if (novas.length === 0) return partida;
   const proxima = { ...partida, conquistasNovas: [...partida.conquistasNovas, ...novas] };
   if (naResposta && proxima.resposta) {

@@ -13,7 +13,6 @@ import Botao from '../componentes/Botao.jsx';
 import { IconePlay } from '../componentes/Icones.jsx';
 import { DIFICULDADES, DIFICULDADE_PADRAO } from '../dados/dificuldades.js';
 import { formatarTempo } from '../logica/placar.js';
-import { carregarJogador } from '../armazenamento/armazenamento.js';
 import './NovaPartida.css';
 
 // Explica, na hora de escolher, o que o erro custa em cada dificuldade.
@@ -24,7 +23,7 @@ const TEXTO_PENALIDADE = {
 };
 
 export default function NovaPartida({ usuario = null, aoComecar, aoFechar }) {
-  const [jogador, setJogador] = useState(carregarJogador);
+  const [jogador, setJogador] = useState('');
   const [dificuldade, setDificuldade] = useState(DIFICULDADE_PADRAO);
   const nome = usuario ?? jogador.trim();
   const nomeValido = nome.length > 0;

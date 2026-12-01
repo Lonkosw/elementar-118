@@ -89,14 +89,14 @@ describe('UC02 · Iniciar partida (HU02)', () => {
     expect(botao('Começar')).toBeDisabled(); // sem nome não começa
   });
 
-  it('HU02: lembra o último nome usado', () => {
+  it('HU02: visitante não tem o nome lembrado (nada fica salvo)', () => {
     abrirJogo();
     iniciarPartida({ nome: 'Theo' });
     fireEvent.click(botao('Pausar'));
     fireEvent.click(botao('Voltar ao menu'));
     fireEvent.click(botao('Iniciar jogo'));
-    expect(screen.getByLabelText('Seu nome')).toHaveValue('Theo');
-    expect(botao('Começar')).toBeEnabled();
+    expect(screen.getByLabelText('Seu nome')).toHaveValue('');
+    expect(localStorage.getItem('elementar118:jogador')).toBeNull();
   });
 
   it('HU02: ao começar, a tabela está em branco, o cronômetro corre e o cursor está no campo', () => {
@@ -405,20 +405,30 @@ describe('UC10 · Consultar ranking (HU10) e UC13 · Salvar resultado (HU13)', (
     expect(screen.getByText(/Não foi possível buscar o ranking online/)).toBeInTheDocument();
   });
 
-  it('HU13: todo resultado grava nome, acertos, tempo, dificuldade e data no localStorage', () => {
-    abrirJogo();
-    jogarEDesistir('Ana', 'Difícil', 1, 2, 3, 4);
+  it('HU13: logado: todo resultado grava nome, acertos, tempo, dificuldade e data', () => {
+    abrirJogoLogado([]);
+    acertar(1, 2, 3, 4);
+    desistir();
     const salvos = JSON.parse(localStorage.getItem('elementar118:ranking'));
     expect(salvos).toHaveLength(1);
-    expect(salvos[0]).toMatchObject({ jogador: 'Ana', acertos: 4, dificuldade: 'dificil' });
+    expect(salvos[0]).toMatchObject({ jogador: 'Ana', acertos: 4, dificuldade: 'normal' });
     expect(typeof salvos[0].tempoUsado).toBe('number');
     expect(salvos[0].data).toBeTruthy();
   });
 
   it('HU13: o resultado é salvo uma única vez por partida', () => {
-    abrirJogo();
-    jogarEDesistir('Ana', undefined, 1);
+    abrirJogoLogado([]);
+    acertar(1);
+    desistir();
     expect(JSON.parse(localStorage.getItem('elementar118:ranking'))).toHaveLength(1);
+  });
+
+  it('visitante: nenhum progresso fica salvo no navegador', () => {
+    abrirJogo();
+    jogarEDesistir('Ana', undefined, 1, 2, 3);
+    // só preferências de aparência (tema e som) podem ficar; nada de partida, conquista ou nome
+    const chaves = Object.keys(localStorage).filter((k) => !/:(tema|som)$/.test(k));
+    expect(chaves).toEqual([]);
   });
 });
 
@@ -458,15 +468,23 @@ describe('UC11 · Consultar conquistas e UC12 · Desbloquear conquista (HU11, HU
     expect(screen.getByText('Complete toda a coluna 18')).toBeInTheDocument();
   });
 
-  it('HU12: o desbloqueio aparece na hora e no resultado final', () => {
-    abrirJogo();
-    iniciarPartida();
+  it('HU12: logado vê o desbloqueio na hora e no resultado final', () => {
+    abrirJogoLogado([]);
     responder('Ouro');
     expect(screen.getByText(/Conquista desbloqueada: Primeiro contato/)).toBeInTheDocument();
 
     desistir();
     expect(screen.getByText(/Conquistas desbloqueadas/)).toBeInTheDocument();
     expect(screen.getByText(/🏆 Primeiro contato/)).toBeInTheDocument();
+  });
+
+  it('HU12: visitante joga sem conquistas', () => {
+    abrirJogo();
+    iniciarPartida();
+    responder('Ouro');
+    expect(screen.queryByText(/Conquista desbloqueada/)).not.toBeInTheDocument();
+    desistir();
+    expect(screen.queryByText(/Conquistas desbloqueadas/)).not.toBeInTheDocument();
   });
 
   it('HU11: logado vê as conquistas que estão no banco', () => {
