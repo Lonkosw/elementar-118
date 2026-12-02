@@ -16,7 +16,7 @@ Ator único: **Jogador**.
 | UC04 Jogar partida | UC05 Validar resposta | Cada nome enviado passa pela validação. |
 | UC05 Validar resposta | UC06 Atualizar placar | Toda validação atualiza o contador de acertos e a tabela. |
 | UC04 Jogar partida | UC09 Encerrar partida | Toda partida termina em vitória ou derrota. |
-| UC09 Encerrar partida | UC13 Salvar resultado | Todo resultado vai para o ranking no `localStorage`. |
+| UC09 Encerrar partida | UC13 Salvar resultado | Todo resultado de quem está logado vai para o ranking: no servidor (Supabase) e no `localStorage`. |
 
 **`<<extend>>`**: o caso de extensão acontece *só às vezes*, sob uma condição.
 
@@ -40,8 +40,15 @@ Ator único: **Jogador**.
 | UC07 | Pausar partida | Para o cronômetro e esconde a tabela. |
 | UC08 | Desistir da partida | Pede confirmação e encerra como derrota. |
 | UC09 | Encerrar partida | Vitória (118/118) ou derrota (tempo esgotado ou desistência); revela os que faltaram. |
-| UC10 | Consultar ranking | Top 10 por dificuldade: mais acertos e, no empate, menor tempo. |
-| UC11 | Consultar conquistas | Lista as bloqueadas e as desbloqueadas. |
-| UC12 | Desbloquear conquista | Mostra a conquista e salva no `localStorage`. |
-| UC13 | Salvar resultado | Grava nome, acertos, tempo usado, dificuldade e data. |
+| UC10 | Consultar ranking | Top 10 por dificuldade de todos os jogadores (público, visível também para visitantes): mais acertos e, no empate, menor tempo. |
+| UC11 | Consultar conquistas | Lista as bloqueadas e as desbloqueadas (da conta; visitante vê todas bloqueadas). |
+| UC12 | Desbloquear conquista | Mostra a conquista e, se o jogador estiver logado, salva na conta (Supabase). Visitante joga sem conquistas. |
+| UC13 | Salvar resultado | Grava nome, acertos, tempo usado, dificuldade e data (só para quem está logado). |
 | UC14 | Jogar novamente | Reinicia com as mesmas configurações, sem recarregar a página. |
+
+## Extras da versão final que ainda não estão no diagrama
+
+Entrar ou criar conta (usuário e senha, Supabase), tela **Perfil** com histórico e relatório geral em
+PDF, e o **ranking público** com o recorde global no menu. Eles complementam UC02, UC10, UC11 e UC13
+(que agora leem e gravam na conta) e entram no diagrama na atualização do cartão E01 do Kanban.
+

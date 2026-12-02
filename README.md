@@ -17,11 +17,12 @@ Projeto de Análise e Projeto de Sistemas (TI23L), UTFPR Campo Mourão, 2º seme
   só o que não é elemento (fuligem, nitrato) precisa de Enter, e aí desconta o tempo.
 - **Tela:** a tabela periódica inteira e o campo de resposta cabem juntos na tela, sem rolar, do
   desktop ao celular (as casas se ajustam ao espaço). No celular na horizontal o painel fica à esquerda.
-- **Conta:** quem entra na conta joga com o nome de usuário, sem digitar o nome de novo.
+- **Conta:** quem entra na conta joga com o nome de usuário, sem digitar o nome de novo. Partidas, recorde e conquistas ficam na conta (Supabase) e aparecem em qualquer navegador.
+- **Visitante:** quem joga sem login não salva nada (nem no navegador nem no banco) e joga sem conquistas. Vê o ranking público e o recorde global.
 - **Tela de entrada:** fundo animado original (névoa, partículas e grade, sem imagens), uma tabela
   periódica viva em que as casas acendem sozinhas com a cor da categoria (e reagem ao mouse), título
-  que pulsa, botão grande de Iniciar jogo, atalhos em cartões e o **seu recorde** (ou um convite para
-  quem ainda não jogou). Funciona em computador, celular em pé e na horizontal, nos temas escuro e
+  que pulsa, botão grande de Iniciar jogo, atalhos em cartões e o **recorde global** (o melhor de todos, para instigar a jogar). Quem está logado e
+  já jogou vê também o **seu recorde**. Funciona em computador, celular em pé e na horizontal, nos temas escuro e
   claro, e respeita a opção "reduzir movimento" do sistema.
 - **Som (extra):** efeitos e música ambiente de "laboratório sombrio", todos sintetizados pelo
   navegador (sem arquivos de áudio). O acerto muda de timbre conforme a categoria do elemento
@@ -41,7 +42,8 @@ Projeto de Análise e Projeto de Sistemas (TI23L), UTFPR Campo Mourão, 2º seme
   elementos acertados e faltantes).
 - **Vitória:** completar os 118. **Derrota:** o tempo zera ou o jogador desiste; os que faltaram
   aparecem destacados.
-- **Ranking:** top 10 por dificuldade, salvo no `localStorage`. Ordem por acertos; no empate,
+- **Ranking:** top 10 por dificuldade de todos os jogadores, público (visitante também vê), vindo do
+  Supabase; quem está logado vê ainda as próprias partidas. Ordem por acertos; no empate,
   quem terminou em menos tempo.
 
 ## Atendimento à especificação
@@ -51,14 +53,14 @@ Projeto de Análise e Projeto de Sistemas (TI23L), UTFPR Campo Mourão, 2º seme
 | Tela inicial com nome, instruções, Iniciar e Ranking | Tela Menu · UC01, UC02, UC10 |
 | Mecânica principal e pontuação (acertos + tempo) | Tela Gameplay · UC04, UC05, UC06 |
 | Estados: andamento, pausa, vitória e derrota | UC04, UC07, UC09 |
-| Persistência e ranking | Tela Ranking · UC10, UC13 |
+| Persistência e ranking | Tela Ranking · UC10, UC13 · salvo no Supabase e no `localStorage` para quem está logado (visitante não salva nada) |
 | Feedback (acertou, errou, subiu de nível, fim de jogo) | Tela Gameplay · UC05, UC06, UC09 |
 | Jogar novamente e voltar ao menu | UC14 |
 | Responsividade | 3 telas em desktop (1440×900) e celular (390×844) |
 | **Extras:** níveis de dificuldade, conquistas e tema claro/escuro | UC03, UC11, UC12 |
 | Diagrama de casos de uso com `<<include>>` e `<<extend>>` | [docs/casos-de-uso.md](docs/casos-de-uso.md) |
 | Histórias de usuário | [docs/historias-de-usuario.md](docs/historias-de-usuario.md) · [.txt](docs/historias-de-usuario.txt) |
-| Kanban no Trello | *link do quadro em breve* |
+| Kanban no Trello | [Quadro Elementar 118](https://trello.com/b/m1udqTpZ/elementar-118) |
 
 ## Protótipos de tela
 
@@ -86,7 +88,7 @@ npm test         # roda os testes automáticos
 npm run build    # gera a versão final na pasta dist/
 ```
 
-Tecnologias: **React + JavaScript** (Vite), CSS puro e `localStorage`. Sem biblioteca de rotas nem de estado.
+Tecnologias: **React + JavaScript** (Vite), CSS puro, `localStorage` e Supabase (conta, ranking e conquistas). Sem biblioteca de rotas nem de estado.
 
 ## Estrutura do código
 
@@ -98,9 +100,11 @@ src/
 ├── dados/          elementos (118 + posição na grade), dificuldades, conquistas
 ├── logica/         regras do jogo em funções puras: validarResposta, placar, partida, ranking, conquistas
 ├── armazenamento/  único arquivo que lê e escreve no localStorage
-├── hooks/          usePartida (liga a lógica à tela), useCronometro, useTema, useTemporario
+├── servidor/       api (Supabase: conta, partidas, conquistas, ranking público) e fila de envio
+├── hooks/          usePartida (liga a lógica à tela), useDadosDaConta (dados do banco), useConta,
+│                   useCronometro, useTema, useSom, useTemporario
 ├── componentes/    peças reutilizáveis: TabelaPeriodica, Placar, CampoResposta, Avisos, Modal...
-├── telas/          Menu, NovaPartida, ComoJogar, Jogo, Pausa, Ranking, Conquistas
+├── telas/          Menu, NovaPartida, ComoJogar, Jogo, Pausa, Ranking, Conquistas, Conta, Perfil
 ├── estilos/        global.css (cores dos temas escuro e claro)
 ├── App.jsx         escolhe a tela atual
 └── main.jsx
@@ -113,7 +117,7 @@ Cada arquivo começa com um comentário dizendo o que faz e quem o usa.
 
 ## Testes automáticos
 
-`npm test` roda quase 300 testes e também confere o código contra os documentos:
+`npm test` roda mais de 340 testes e também confere o código contra os documentos:
 
 | Arquivo | O que verifica |
 |---|---|
@@ -134,13 +138,15 @@ com opção de mudo, desconto de tempo por erro, relatórios em PDF e conta de j
 
 ### Conta, perfil e relatório geral (opcional)
 
-Sem conta o jogo funciona normalmente, como convidado, com tudo salvo no navegador. Com conta
-(usuário e senha, guardada no Supabase) as partidas também vão para o servidor, e a tela **Perfil**
-mostra o histórico e baixa o **relatório geral em PDF**, com a porcentagem de acerto de cada elemento.
+Sem conta o jogo funciona como visitante: dá para jogar, mas nada fica salvo e não há conquistas.
+Com conta (usuário e senha, guardada no Supabase) as partidas e as conquistas ficam no servidor e
+aparecem em qualquer navegador, e a tela **Perfil** mostra o histórico e baixa o **relatório geral
+em PDF**, com a porcentagem de acerto de cada elemento.
 
 Para ligar:
 
-1. No Supabase, rode `supabase/schema.sql` no SQL Editor e desligue *Confirm email*
+1. No Supabase, rode `supabase/schema.sql` no SQL Editor (cria as tabelas `partidas` e `conquistas` e a
+   view pública `ranking_publico`) e desligue *Confirm email*
    (Authentication → Sign In / Providers → Email).
 2. Copie `.env.example` para `.env.local` e preencha `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`
    (só a chave **publicável**; nunca a `secret`/`service_role`).
