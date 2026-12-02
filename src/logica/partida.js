@@ -30,6 +30,9 @@ import { validarResposta, normalizar } from './validarResposta.js';
 import { subiuDeNivel, nivelDosAcertos } from './placar.js';
 import { verificarConquistas } from './conquistas.js';
 
+/** Nome usado por quem joga sem conta (nada fica salvo, então não pede nome). */
+export const NOME_VISITANTE = 'Visitante';
+
 // ===== 1. INICIAR (UC02 inclui UC03: toda partida tem uma dificuldade) =====
 
 export function criarPartida({

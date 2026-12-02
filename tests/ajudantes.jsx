@@ -12,8 +12,9 @@ export const botao = (nome) => screen.getByRole('button', { name: nome });
 /** Menu → "Iniciar jogo" → nome + dificuldade → "Começar". */
 export function iniciarPartida({ nome = 'Ana', dificuldade } = {}) {
   fireEvent.click(botao('Iniciar jogo'));
-  const campoNome = screen.getByLabelText('Seu nome');
-  fireEvent.change(campoNome, { target: { value: nome } });
+  // Visitante não digita nome; só existe o campo se algum teste antigo ainda o pedir
+  const campoNome = screen.queryByLabelText('Seu nome');
+  if (campoNome) fireEvent.change(campoNome, { target: { value: nome } });
   if (dificuldade) fireEvent.click(screen.getByRole('radio', { name: new RegExp(dificuldade) }));
   fireEvent.click(botao('Começar'));
 }

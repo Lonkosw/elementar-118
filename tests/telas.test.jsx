@@ -3,6 +3,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { act, render } from '@testing-library/react';
 import Jogo from '../src/telas/Jogo.jsx';
 import Ranking from '../src/telas/Ranking.jsx';
+import NovaPartida from '../src/telas/NovaPartida.jsx';
 import Conquistas from '../src/telas/Conquistas.jsx';
 import {
   abrirJogo, botao, iniciarPartida, responder, acertar, tempoNaTela, acertosNaTela, casa,
@@ -81,22 +82,35 @@ describe('UC01 · Consultar instruções (HU01)', () => {
 });
 
 describe('UC02 · Iniciar partida (HU02)', () => {
-  it('HU02: "Iniciar jogo" pede o nome do jogador', () => {
+  it('HU02: "Iniciar jogo" abre a escolha de dificuldade; visitante não precisa digitar nome e é avisado', () => {
     abrirJogo();
     fireEvent.click(botao('Iniciar jogo'));
     expect(screen.getByRole('dialog', { name: 'Nova partida' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Seu nome')).toBeInTheDocument();
-    expect(botao('Começar')).toBeDisabled(); // sem nome não começa
+    expect(screen.queryByLabelText('Seu nome')).not.toBeInTheDocument();
+    expect(screen.getByText('Você está jogando como visitante.')).toBeInTheDocument();
+    expect(screen.getByText(/Nada fica salvo: nem partida, nem recorde, nem conquistas/)).toBeInTheDocument();
+    expect(screen.getByText(/Para salvar o seu progresso, crie uma conta/)).toBeInTheDocument();
+    expect(botao('Começar')).toBeEnabled(); // sem nome também começa
   });
 
-  it('HU02: visitante não tem o nome lembrado (nada fica salvo)', () => {
+  it('HU02: o aviso do visitante tem atalho para criar conta', () => {
+    const aoCriarConta = vi.fn();
+    render(<NovaPartida aoComecar={() => {}} aoCriarConta={aoCriarConta} aoFechar={() => {}} />);
+    fireEvent.click(botao('Criar conta'));
+    expect(aoCriarConta).toHaveBeenCalledTimes(1);
+  });
+
+  it('HU02: visitante joga como "Visitante" e nada do nome fica salvo', () => {
     abrirJogo();
-    iniciarPartida({ nome: 'Theo' });
-    fireEvent.click(botao('Pausar'));
-    fireEvent.click(botao('Voltar ao menu'));
-    fireEvent.click(botao('Iniciar jogo'));
-    expect(screen.getByLabelText('Seu nome')).toHaveValue('');
+    iniciarPartida();
+    expect(screen.getByText('Visitante')).toBeInTheDocument();
     expect(localStorage.getItem('elementar118:jogador')).toBeNull();
+  });
+
+  it('HU02: logado não vê o aviso de visitante', () => {
+    render(<NovaPartida usuario="Ana" aoComecar={() => {}} aoFechar={() => {}} />);
+    expect(screen.queryByText('Você está jogando como visitante.')).not.toBeInTheDocument();
+    expect(screen.getByText(/Jogando como/)).toBeInTheDocument();
   });
 
   it('HU02: ao começar, a tabela está em branco, o cronômetro corre e o cursor está no campo', () => {

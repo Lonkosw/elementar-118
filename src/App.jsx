@@ -135,7 +135,12 @@ export default function App() {
       )}
 
       {escolhendoPartida && (
-        <NovaPartida usuario={usuario} aoComecar={comecarPartida} aoFechar={() => setEscolhendoPartida(false)} />
+        <NovaPartida
+          usuario={usuario}
+          aoComecar={comecarPartida}
+          aoCriarConta={() => { setEscolhendoPartida(false); setEntrandoNaConta(true); }}
+          aoFechar={() => setEscolhendoPartida(false)}
+        />
       )}
     </>
   );

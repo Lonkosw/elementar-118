@@ -49,3 +49,9 @@
   .topo { padding: 10px 12px; }
   .jogador { display: none; }
 }
+
+/* Celular até 399 px (a maioria dos celulares): com nome + som + tema o topo passava da largura da tela
+   e a página ganhava rolagem lateral. O nome some e fica só o ícone do jogador. */
+@media (max-width: 399px) {
+  .jogador .nome { display: none; }
+}

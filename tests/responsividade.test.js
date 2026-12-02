@@ -85,3 +85,21 @@ describe('Celular otimizado (medido no Chrome em 360, 390, 412 px e na horizonta
     expect(ler('src/componentes/Topo.css')).toMatch(/@media \(max-width: 359px\)[\s\S]*\.jogador\s*{\s*display:\s*none/);
   });
 });
+
+describe('HU15 · celular em pé com o teclado aberto', () => {
+  it('HU15: o layout de celular na horizontal só vale para telas largas (teclado aberto não vira "paisagem")', () => {
+    const jogo = ler('src/telas/Jogo.css');
+    expect(jogo).toMatch(/@media \(max-height: 500px\) and \(orientation: landscape\) and \(min-width: 540px\)\s*{[^@]*grid-template-columns/);
+    expect(jogo).not.toMatch(/@media \(max-height: 500px\) and \(orientation: landscape\)\s*{/);
+  });
+
+  it('HU15: o botão de enviar só ganha texto em tela larga; em pé, o campo fica com a largura toda', () => {
+    expect(ler('src/telas/Jogo.css')).toMatch(/@media \(max-height: 500px\) and \(min-width: 540px\)\s*{[^}]*\.botao\s*{[^}]*width:\s*auto/);
+  });
+});
+
+describe('HU15 · cabeçalho em celular de 360 px', () => {
+  it('HU15: até 399 px o nome do jogador some do topo para o cabeçalho caber na tela', () => {
+    expect(ler('src/componentes/Topo.css')).toMatch(/@media \(max-width: 399px\)\s*{\s*\.jogador \.nome\s*{\s*display:\s*none/);
+  });
+});

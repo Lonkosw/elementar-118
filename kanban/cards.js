@@ -1,7 +1,7 @@
 // Fonte dos cartões do quadro. Para atualizar o progresso da equipe: edite "col" e faça commit.
 // Colunas: backlog | todo | doing | review | done
 // tipo: obrigatorio | extra | doc
-window.KANBAN_VERSAO = 6; // aumente ao mudar este arquivo para sobrepor o que estiver salvo no navegador
+window.KANBAN_VERSAO = 7; // aumente ao mudar este arquivo para sobrepor o que estiver salvo no navegador
 window.KANBAN_CARDS = [
   // ---- 3º bimestre (entregue em 01/10/2026) ----
   { id: "D01", titulo: "Diagrama de casos de uso (include/extend)", tipo: "doc", col: "done", prazo: "2026-10-01", ref: "docs/casos-de-uso.md" },
@@ -30,11 +30,5 @@ window.KANBAN_CARDS = [
   { id: "X01", titulo: "Efeitos sonoros com opção de mudo", tipo: "extra", col: "done" },
   { id: "X02", titulo: "Conta com usuário e senha (Supabase) e tela Perfil com relatório PDF", tipo: "extra", col: "done" },
   { id: "X03", titulo: "Ranking público e recorde global no menu", tipo: "extra", col: "done" },
-  { id: "X04", titulo: "Partidas e conquistas na conta; visitante joga sem salvar nada", tipo: "extra", col: "done" },
-
-  // ---- 4º bimestre: entrega ----
-  { id: "E01", titulo: "Atualizar diagrama de casos de uso", tipo: "doc", col: "todo", prazo: "2026-12-03" },
-  { id: "E02", titulo: "Atualizar protótipos para ficarem iguais às telas finais", tipo: "doc", col: "todo", prazo: "2026-12-03" },
-  { id: "E03", titulo: "Revisão final e envio do link do GitHub", tipo: "doc", col: "todo", prazo: "2026-12-03" },
-  { id: "E04", titulo: "Apresentação final", tipo: "doc", col: "todo", prazo: "2026-12-04" }
+  { id: "X04", titulo: "Partidas e conquistas na conta; visitante joga sem salvar nada", tipo: "extra", col: "done" }
 ];

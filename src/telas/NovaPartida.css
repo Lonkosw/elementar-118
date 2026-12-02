@@ -25,3 +25,16 @@
 .dica-penalidade { font-size: 13px; opacity: 0.8; margin-top: 8px; }
 .jogando-como { color: var(--suave); font-size: 15px; margin-top: 2px; }
 .jogando-como b { color: var(--neon); font-weight: 500; }
+
+/* Aviso para o visitante: nada fica salvo */
+.aviso-visitante {
+  display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--raio);
+  background: rgba(211, 173, 105, 0.12); border: 1px solid var(--repetido); font-size: 14px; line-height: 1.4;
+}
+.aviso-visitante b { font-weight: 500; color: var(--repetido); }
+.aviso-visitante p { margin: 0; color: var(--texto); }
+.aviso-visitante-acao {
+  align-self: flex-start; margin-top: 6px; height: 40px; padding: 0 16px; border-radius: var(--raio); cursor: pointer;
+  background: transparent; border: 1.5px solid var(--marca); color: var(--neon); font-size: 14px;
+}
+.aviso-visitante-acao:hover, .aviso-visitante-acao:focus-visible { outline: none; box-shadow: 0 0 12px rgba(var(--glow), 0.4); }

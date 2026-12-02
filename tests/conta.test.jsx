@@ -273,10 +273,11 @@ describe('Usuário logado joga com o nome da conta', () => {
     expect(servidor.enviadas[0]).toMatchObject({ jogador: 'ana', dificuldade: 'facil' });
   });
 
-  it('convidado continua digitando o nome', async () => {
+  it('convidado não digita nome e vê o aviso de que nada fica salvo', async () => {
     await abrir();
     fireEvent.click(botao('Iniciar jogo'));
-    expect(screen.getByLabelText('Seu nome')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Seu nome')).not.toBeInTheDocument();
+    expect(screen.getByText('Você está jogando como visitante.')).toBeInTheDocument();
     expect(screen.queryByText(/Jogando como/)).not.toBeInTheDocument();
   });
 });

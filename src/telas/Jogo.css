@@ -19,14 +19,20 @@
   .jogo .stat b { font-size: 17px; }
   .jogo .stat .dificuldade { font-size: 16px; }
   .jogo .campo, .jogo .entrada .botao { height: 44px; }
-  .jogo .entrada .botao { width: auto; padding: 0 18px; }
-  .jogo .entrada .botao span { display: inline; }
   .controles .botao { height: 44px; }
   .jogo .avisos { min-height: 30px; }
 }
+/* O botão de enviar ganha o texto só no celular deitado de verdade (largo). Em pé com o teclado aberto,
+   o campo precisa da largura toda e o botão fica só com o ícone. */
+@media (max-height: 500px) and (min-width: 540px) {
+  .jogo .entrada .botao { width: auto; padding: 0 18px; }
+  .jogo .entrada .botao span { display: inline; }
+}
 
-/* Celular na horizontal: informações e campo na esquerda, tabela inteira na direita */
-@media (max-height: 500px) and (orientation: landscape) {
+/* Celular na horizontal: informações e campo na esquerda, tabela inteira na direita.
+   Só vale para telas largas (min-width): em pé, com o teclado aberto, a altura fica menor que a largura e o
+   navegador diz "landscape" mesmo assim, o que jogava a tabela para uma coluna estreita à direita. */
+@media (max-height: 500px) and (orientation: landscape) and (min-width: 540px) {
   .jogo {
     display: grid; grid-template-columns: minmax(270px, 38%) minmax(0, 1fr); grid-template-rows: auto auto auto auto 1fr;
     column-gap: 12px; row-gap: 6px; align-items: start; align-content: start;

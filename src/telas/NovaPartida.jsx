@@ -1,13 +1,15 @@
 /**
  * TELA · Nova partida (UC02 Iniciar partida, que inclui UC03 Selecionar dificuldade).
  *
- * Pede o nome do jogador (lembra o último usado) e a dificuldade (Normal já vem marcada).
- * Logado: o nome é o usuário da conta, então só aparece a escolha da dificuldade.
+ * Pede a dificuldade (Normal já vem marcada).
+ * Logado: joga com o nome de usuário da conta.
+ * Visitante: não digita nome (nada fica salvo) e vê um aviso com o atalho para criar conta.
  * Toda partida passa por aqui, então toda partida tem dificuldade.
  *
- * Props: usuario (nome da conta, ou null para convidado), aoComecar({ jogador, dificuldade }), aoFechar
+ * Props: usuario (nome da conta, ou null para visitante), aoComecar({ jogador, dificuldade }), aoCriarConta, aoFechar
  */
 import { useState } from 'react';
+import { NOME_VISITANTE } from '../logica/partida.js';
 import Modal from '../componentes/Modal.jsx';
 import Botao from '../componentes/Botao.jsx';
 import { IconePlay } from '../componentes/Icones.jsx';
@@ -22,15 +24,12 @@ const TEXTO_PENALIDADE = {
   dificil: 'Cada erro desconta tempo: 5 s, 10 s, 15 s...',
 };
 
-export default function NovaPartida({ usuario = null, aoComecar, aoFechar }) {
-  const [jogador, setJogador] = useState('');
+export default function NovaPartida({ usuario = null, aoComecar, aoCriarConta, aoFechar }) {
   const [dificuldade, setDificuldade] = useState(DIFICULDADE_PADRAO);
-  const nome = usuario ?? jogador.trim();
-  const nomeValido = nome.length > 0;
 
   function comecar(evento) {
     evento.preventDefault();
-    if (nomeValido) aoComecar({ jogador: nome, dificuldade });
+    aoComecar({ jogador: usuario ?? NOME_VISITANTE, dificuldade });
   }
 
   return (
@@ -39,18 +38,14 @@ export default function NovaPartida({ usuario = null, aoComecar, aoFechar }) {
         {usuario ? (
           <p className="jogando-como">Jogando como <b>{usuario}</b></p>
         ) : (
-          <>
-            <label htmlFor="nome-jogador">Seu nome</label>
-            <input
-              id="nome-jogador"
-              value={jogador}
-              onChange={(e) => setJogador(e.target.value)}
-              maxLength={16}
-              placeholder="Como você quer aparecer no ranking?"
-              autoComplete="off"
-              autoFocus
-            />
-          </>
+          <div className="aviso-visitante" role="note">
+            <b>Você está jogando como visitante.</b>
+            <p>Nada fica salvo: nem partida, nem recorde, nem conquistas. Não precisa colocar nome.</p>
+            <p>Para salvar o seu progresso, crie uma conta.</p>
+            {aoCriarConta && (
+              <button type="button" className="aviso-visitante-acao" onClick={aoCriarConta}>Criar conta</button>
+            )}
+          </div>
         )}
 
         <span className="rotulo" id="rotulo-dificuldade">Dificuldade</span>
@@ -73,7 +68,7 @@ export default function NovaPartida({ usuario = null, aoComecar, aoFechar }) {
 
         <div className="modal-acoes">
           <Botao variante="fantasma" onClick={aoFechar}>Cancelar</Botao>
-          <Botao type="submit" variante="primario" icone={IconePlay} disabled={!nomeValido}>Começar</Botao>
+          <Botao type="submit" variante="primario" icone={IconePlay} autoFocus>Começar</Botao>
         </div>
       </form>
     </Modal>
